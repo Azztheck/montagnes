@@ -5,7 +5,7 @@ NIV={'low':1,'moderate':2,'considerable':3,'high':4,'very_high':5}
 TYP={'new_snow':'neige fraîche','wind_slab':'neige ventée','persistent_weak_layers':'sous-couches fragiles persistantes','wet_snow':'neige mouillée','gliding_snow':'avalanches de glissement','favourable_situation':'situation favorable'}
 PHR={1:'Degré 1, faible.',2:'Degré 2, limité.',3:'Degré 3, marqué.',4:'Degré 4, fort.',5:'Degré 5, très fort.'}
 # voie -> (source, région)
-V={'cervin/hornli':('slf','CH-4222'),'cervin/lion':('it23','IT-23-AO-20')}
+V={'cervin/hornli':('slf','CH-4222'),'cervin/lion':('it23','IT-23-AO-20'),'montblanc/gonella':('it23','IT-23-AO-22'),'montblanc/innominata':('it23','IT-23-AO-22')}  # AO-22 = Val Veny (Mont-Blanc côté italien)
 def get(u):return json.load(urllib.request.urlopen(urllib.request.Request(u,headers={'User-Agent':'montagnes-3d'}),timeout=60))
 def txt(s):return re.sub(r'<[^>]+>',' ',s or '').replace('  ',' ').strip()
 def lit(b):
