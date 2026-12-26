@@ -175,7 +175,7 @@ const ciel = new THREE.Mesh(new THREE.SphereGeometry(20000, 32, 20), new THREE.S
   fragmentShader: `uniform vec3 haut,brume,solC,sol;varying vec3 d;vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}void main(){vec3 n=normalize(d);vec3 c=mix(brume,haut,pow(clamp(n.y*2.2+.04,0.,1.),.55));float s=max(dot(n,sol),0.);c+=solC*(pow(s,900.)*3.+pow(s,12.)*.08);gl_FragColor=vec4(pow(aces(c),vec3(1./2.2)),1.);}` }));
 ciel.frustumCulled = false; ciel.renderOrder = -1; scene.add(ciel);
 // ---------- montagnes du fond, 7 à 66 km (Copernicus 30 m, scripts/lointain.py) ----------
-fetch(MD + 'lointain.bin').then(r => r.ok ? r.arrayBuffer() : null).then(buf => {
+fetch(MB + 'lointain.bin').then(r => r.ok ? r.arrayBuffer() : null).then(buf => {
   if (!buf) return; const H = new Int16Array(buf), NR = 170, NA = 1440, pa = petit ? 2 : 1, na = NA / pa, P = new Float32Array(NR * na * 3), I = new Uint32Array((NR - 1) * na * 6); let k = 0;
   for (let i = 0; i < NR; i++) for (let j = 0; j < na; j++) { const r = 7600 * Math.pow(66000 / 7600, i / (NR - 1)), a = j / na * 2 * Math.PI, o = (i * na + j) * 3; P[o] = Math.sin(a) * r; P[o + 1] = H[i * NA + j * pa]; P[o + 2] = -Math.cos(a) * r; }
   for (let i = 0; i < NR - 1; i++) for (let j = 0; j < na; j++) { const a = i * na + j, b = i * na + (j + 1) % na, c = a + na, d = b + na; I[k++] = a; I[k++] = b; I[k++] = c; I[k++] = b; I[k++] = d; I[k++] = c; }
@@ -224,7 +224,7 @@ PASSAGES.forEach(p => { p.s = Math.min(p.s, LON); p.pos = surVoie(p.s); });
 const REP = [["Aiguille du Goûter", 6.83124, 45.85095], ["Dôme du Goûter", 6.84347, 45.84258], ["Aiguille de Bionnassay", 6.81867, 45.83605], ["Mont Lachat", 6.79357, 45.8709]];
 
 // ---------- étiquettes ----------
-let LIEUX = []; fetch(MD + 'lieux.json').then(r => r.ok ? r.json() : []).then(l => { LIEUX = l.map(([nom, x, z, y, haut]) => { const e = document.createElement('div'); e.className = haut ? 'et som' : 'et val'; e.textContent = haut && y > 2000 ? `${nom}` : nom; e.style.display = 'none'; $('#etiq').append(e); return { nom, e, haut, p: new THREE.Vector3(x, y, z) }; }); redessine(); });
+let LIEUX = []; fetch(MB + 'lieux.json').then(r => r.ok ? r.json() : []).then(l => { LIEUX = l.map(([nom, x, z, y, haut]) => { const e = document.createElement('div'); e.className = haut ? 'et som' : 'et val'; e.textContent = haut && y > 2000 ? `${nom}` : nom; e.style.display = 'none'; $('#etiq').append(e); return { nom, e, haut, p: new THREE.Vector3(x, y, z) }; }); redessine(); });
 const etiq = PASSAGES.map((p, i) => { const e = document.createElement('div'); e.className = 'et'; e.textContent = p.nom; e.onclick = () => duo ? va(i) : aller(i); $('#etiq').append(e); return e; });
 const v = new THREE.Vector3(); let noms = true, marche = null;
 // glisser en partant d'un nom : c'est la 3D qui bouge, le nom ne se sélectionne pas ; un simple clic y va toujours
