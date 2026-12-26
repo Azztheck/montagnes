@@ -14,9 +14,9 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - run: pip install -q pymupdf && python robot/bra.py --ecrire m/montblanc/bra.json; python robot/caaml.py
+      - run: pip install -q pymupdf && python robot/bra.py --ecrire m/montblanc/bra.json; python robot/caaml.py; python robot/histo.py || true
       - run: |
-          git add m/montblanc/bra.json m/cervin/bra_*.json m/montblanc/bra_*.json
+          git add m/montblanc/bra.json m/cervin/bra_*.json m/montblanc/bra_*.json m/*/histo.json
           git diff --cached --quiet && exit 0
           git -c user.name=robot-bulletin -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "Bulletin avalanche du jour"
           git pull -q --rebase && git push -q

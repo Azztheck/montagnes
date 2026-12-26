@@ -1,7 +1,9 @@
 import { onglet as horaire } from 'v/horaire';
 import { onglet as meteo } from 'm/meteo';
-import topo from './ui/topo.js?v=24';
+import topo from './ui/topo.js?v=25';
 import { refuges } from 'm/refuges';
+import { onglet as ficheTopo, topoDe, mesure } from 'fiche_topo';
+import { autres } from 'histo';
 import * as THREE from 'three';
 import { Nav } from './nav.js';
 import { VIDEOS } from 'v/videos';
@@ -342,11 +344,13 @@ const li = l => `<ul>${l.map(x => `<li>${x}</li>`).join('')}</ul>`;
 const blocAcc = id => ZONES.filter(z => z.id === id).map(z => `<h2>Accidents ici : ${z.titre}</h2><ul>${z.txt.map(x => `<li>${x}</li>`).join('')}</ul><p class="src">${z.src.map(k => `<a href="${SRC[k][1]}" target="_blank" rel="noopener">${SRC[k][0]}</a>`).join(', ')}${z.n ? '. Étés seulement' : ''}</p>`).join('');
 function plie() { $$('#corps > h2').forEach(t => { const d = document.createElement('details'), m = document.createElement('summary'); m.textContent = t.textContent; d.append(m); let n = t.nextSibling; t.before(d); t.remove(); while (n && n.nodeName !== 'H2') { const x = n.nextSibling; d.append(n); n = x; } }); }
 function fiche() { remplit(); if (ong === 'infos' || ong === 'passage' && courant >= 0) plie(); }
+const allerA = i => { povOff(); arretMarche(); courant = i; posS = PASSAGES[i].s; voler(poseVue(PASSAGES[i]), PASSAGES[i].pos); majInfo(); };
+if (!topoDe()) $('#onglets [data-o=topo]').hidden = true;
 function remplit() {
   const c = $('#corps'); c.scrollTop = 0;
   if (ong === 'passage') {
-    if (courant < 0) { const dp = PTS.reduce((a, p, i) => i > 9 && i % 10 === 0 ? a + Math.max(0, p.y - PTS[i - 10].y) : a, 0);
-      c.innerHTML = CONF.accueil(LON, dp) + `<h2>Se déplacer</h2><ul><li>Molette : avancer vers ce que tu vises, vite de loin, doucement à moins de 15 m</li><li>Double clic : voler jusqu'à cet endroit</li><li>ZQSD ou flèches : voler, E monte, A descend, Maj accélère</li><li>Clic gauche : tourner autour du point attrapé</li><li>Clic droit : se déplacer sans tourner</li><li><b>Marcher dedans</b> : à hauteur d'yeux, avec ZQSD ou le clic droit</li><li><b>Vidéo 360</b> : la 3D et la vraie vidéo côte à côte, elles tournent ensemble</li><li><b>Réglages</b> : soleil, neige, pentes, accidents</li></ul><p class="src" style="margin-top:14px">La neige est simulée selon la pente. Le relief a été mesuré par avion, il ne montre ni la neige, ni les crevasses, ni les corniches du jour.</p>`; return; }
+    if (courant < 0) { const dp = PTS.reduce((a, p, i) => i > 9 && i % 10 === 0 ? a + Math.max(0, p.y - PTS[i - 10].y) : a, 0), dt = topoDe() ? mesure(PTS, V.pas, 0, LON).up : dp;
+      c.innerHTML = CONF.accueil(LON, dt) + `<h2>Se déplacer</h2><ul><li>Molette : avancer vers ce que tu vises, vite de loin, doucement à moins de 15 m</li><li>Double clic : voler jusqu'à cet endroit</li><li>ZQSD ou flèches : voler, E monte, A descend, Maj accélère</li><li>Clic gauche : tourner autour du point attrapé</li><li>Clic droit : se déplacer sans tourner</li><li><b>Marcher dedans</b> : à hauteur d'yeux, avec ZQSD ou le clic droit</li><li><b>Vidéo 360</b> : la 3D et la vraie vidéo côte à côte, elles tournent ensemble</li><li><b>Réglages</b> : soleil, neige, pentes, accidents</li></ul><p class="src" style="margin-top:14px">La neige est simulée selon la pente. Le relief a été mesuré par avion, il ne montre ni la neige, ni les crevasses, ni les corniches du jour.</p>`; return; }
     const p = PASSAGES[courant], e = V.ensoleille[Math.min(V.ensoleille.length - 1, Math.round(p.s / 100))].filter(h => h <= CONF.fin), vids = mem('videos', {})[p.id] || []; let mx = 0; const a = Math.max(0, p.s - 200) / V.pas | 0; for (let i = a; i < Math.min(PTS.length, a + 80); i++) mx = Math.max(mx, V.pts[i][3]);
     c.innerHTML = `<h1>${p.nom}</h1><p>${p.texte}</p><div class="faits"><div><b>${Math.round(p.pos.y)} m</b><span>altitude</span></div><div><b>${mx}°</b><span>pente max du terrain à 200 m près</span></div><div><b>${e.length ? hm(e[0] * 60) : 'jamais'}</b><span>arrivée du soleil ${CONF.date}, à 30 min près</span></div><div><b>${e.length ? hm(e[e.length - 1] * 60) : '–'}</b><span>dernier soleil</span></div></div>
     ${p.stop ? `<div class="stop"><b>Demi-tour si</b><br>${p.stop}<br><b style="display:inline-block;margin-top:6px">Où se replier</b><br>${TECH[p.id].sortie}</div>` : `<div class="stop"><b>Où se replier</b><br>${TECH[p.id].sortie}</div>`}
@@ -357,7 +361,8 @@ function remplit() {
     const aj = () => { const u = $('#lien').value.trim(); if (/^https?:\/\//.test(u)) sauve([...vids, u]); else $('#lien').placeholder = 'Il faut un lien qui commence par https://'; };
     if ($('#voirv')) $('#voirv').onclick = () => duoOn(p.id); $('#ajv').onclick = aj; $('#lien').onkeydown = e => e.key === 'Enter' && aj(); $$('#vids button').forEach(b => b.onclick = () => sauve(vids.filter((_, i) => i !== +b.dataset.i)));
   } else if (ong === 'planning') horaire(c, { P: PASSAGES, LON, relief: temps, mem, garde });
-  else if (ong === 'meteo') meteo(c, { STAT: STAT_JANVIER, P: PASSAGES, PTS, pas: V.pas, va: i => { povOff(); arretMarche(); courant = i; posS = PASSAGES[i].s; voler(poseVue(PASSAGES[i]), PASSAGES[i].pos); majInfo(); } });
+  else if (ong === 'topo' && topoDe()) ficheTopo(c, { P: PASSAGES, PTS, pas: V.pas, va: allerA });
+  else if (ong === 'meteo') { c.innerHTML = '<button class="act versh">Comparer aux autres années</button><div></div><section id="histo"></section>'; c.firstChild.onclick = () => $('#histo').scrollIntoView({ behavior: 'smooth' }); autres(c.lastChild); meteo(c.children[1], { STAT: STAT_JANVIER, P: PASSAGES, PTS, pas: V.pas, va: allerA }); }
   else if (ong === 'matos') {
     const m = mem('matos', {}), tot = Object.values(MATOS).flat().length, nb = () => Object.values(m).filter(Boolean).length;
     c.innerHTML = `<h1>Matos</h1><p id="nb"></p>` + Object.entries(MATOS).map(([g, l]) => `<h2>${g}</h2>` + l.map(x => `<label class="ch"><input type="checkbox" data-x="${esc(x)}" ${m[x] ? 'checked' : ''}>${x}</label>`).join('')).join('');
