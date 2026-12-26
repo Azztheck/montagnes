@@ -1,0 +1,16 @@
+{
+ "redige": "2026-12-25",
+ "jour": "2026-12-26",
+ "titre": "Degré de danger \"limité\" (2+) à toutes les expositions au-dessus de 2200m.",
+ "haut": 2,
+ "bas": 2,
+ "alt": null,
+ "phrase": "Degré 2, limité.",
+ "types": [
+  "sous-couches fragiles persistantes",
+  "neige ventée"
+ ],
+ "plaques": 2200,
+ "suite": null,
+ "source": "SLF"
+}

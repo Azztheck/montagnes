@@ -1,0 +1,22 @@
+# Lit chaque jour les bulletins avalanche officiels (Mont-Blanc : Météo-France ; Cervin : SLF et AINEVA en CAAML) et les range dans m/<massif>/
+name: bulletin avalanche
+on:
+  schedule:
+    - cron: '20 15 * * *'
+    - cron: '20 16 * * *'
+    - cron: '30 5 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  lire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q pymupdf && python robot/bra.py --ecrire m/montblanc/bra.json; python robot/caaml.py
+      - run: |
+          git add m/montblanc/bra.json m/cervin/bra_*.json
+          git diff --cached --quiet && exit 0
+          git -c user.name=robot-bulletin -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "Bulletin avalanche du jour"
+          git pull -q --rebase && git push -q

@@ -1,0 +1,45 @@
+// Techniques et vécu par passage. vecu = [texte, clé de source]. Le reste = règles générales d'alpinisme, à revoir avec un guide
+export const S = {
+  c2c: ['Camptocamp, arête du Hörnli', 'https://www.camptocamp.org/routes/53870'],
+  bs: ['bergsteigen.com, Hörnligrat', 'https://www.bergsteigen.com/touren/klettern/matterhorn-hoernligrat/'],
+  dmm: ['Dougal Tavener, guide UIAGM (DMM)', 'https://dmmwales.com/blogs/knowledge/climbing-the-matterhorn'],
+  bw: ['Bergwelten, Hörnlihütte', 'https://www.bergwelten.com/h/hoernlihuette'],
+  hut: ['Hörnlihütte', 'https://hoernlihuette.ch/'],
+  hutqa: ['Hörnlihütte, questions', 'https://hoernlihuette.ch/qa/'],
+  hiv: ["Hörnlihütte, local d'hiver", 'https://hoernlihuette.ch/emergency-shelter/'],
+  sac: ['Club alpin suisse, abri Solvay', 'https://www.sac-cas.ch/en/huts-and-tours/sac-route-portal/solvaybiwak-sac-2147000252/'],
+  zt: ['Zermatt Tourisme, ascension du Cervin', 'https://zermatt.swiss/en/activities/hiking-mountaineering/mountaineering/matterhorn-ascent'],
+  zbag: ['Horaires des remontées, été 2026', 'https://www.matterhornparadise.ch/ZBAG/17-PDF/flyer/flyer-sommer/2026/fahrplan-sommer-2026.pdf'],
+  srf: ['SRF, « Magnet Matterhorn »', 'https://www.srf.ch/kultur/gesellschaft-religion/magnet-matterhorn-der-tod-klettert-mit-1'],
+  o06a: ['Sortie du 12/02/2006', 'https://www.camptocamp.org/outings/87273'],
+  o06b: ['Sortie du 26/03/2006', 'https://www.camptocamp.org/outings/88662'],
+  o08: ['Sortie du 08/03/2008', 'https://www.camptocamp.org/outings/121182'],
+  bl: ['Bluewin, juillet 2026', 'https://www.bluewin.ch/de/news/schweiz/jetzt-meiden-zermatter-bergfuehrer-das-matterhorn-li.3526104']
+};
+const r = (sortie, tech, main, vecu) => ({ sortie, tech, main, vecu });
+export const TECH = {
+  zermatt: r("Le village.", ["Monter la veille à la cabane : la première benne ne permet pas de partir au lever du jour"], ["Réservation de la cabane, drap-sac"],
+    [["La benne Furi-Schwarzsee tourne de 8h à 16h30 du 27 juin au 16 août 2026, de 8h40 à 16h30 autour", 'zbag'], ["Moins de monde du 1er au 20 juillet et de fin août à mi-septembre", 'zt']]),
+  schwarzsee: r("La benne vers Zermatt.", ["Sentier de la cabane : terrain de montagne, chaussures de montagne"], ["Eau pour la montée"],
+    [["Du Schwarzsee à la cabane : 1 h à 1h15 sur les sorties publiées", 'c2c'], ["En mars, 5 h avec 40 cm de neige", 'o06b']]),
+  hutte: r("Rester à la cabane.", ["Préparer le sac et la corde la veille", "Partir derrière le flot des guides, sans courir"], ["Frontale, casque sur la tête"],
+    [["Réveil 3h30, personne dehors avant 3h50, ordre de départ fixé", 'bw'], ["Saison 2027 : 25 juin au 20 septembre", 'hut'], ["L'eau du robinet n'est pas potable", 'hutqa'], ["Local d'hiver : 20 matelas, non réservable, 20 CHF", 'hiv']]),
+  ressaut: r("La cabane, 10 minutes plus bas.", ["Monter en tirant sur les cordes fixes, sans s'y attacher en masse", "Corde courte entre vous dès le départ"], ["Casque, frontale"],
+    [["Cheminée-coin équipée de cordes fixes, puis dalles et sortie à gauche", 'c2c']]),
+  couloirs: r("Revenir sur ses pas jusqu'au ressaut, puis la cabane.", ["Suivre le rocher usé et rayé par les crampons", "Assurage en mouvement, la corde tendue entre vous", "Reconnaître la veille, de jour"], ["Frontale, trace GPS de secours"],
+    [["Le bon chemin est très usé : si ce n'est pas le cas, on s'est trompé", 'c2c'], ["Reconnaissance de la veille conseillée, environ 2 h aller-retour", 'c2c'], ["Septembre 2025 : « bien paumés dans la nuit et le brouillard », demi-tour à Solvay", 'c2c']]),
+  grat: r("Redescendre les couloirs vers la cabane.", ["Corde courte sur le fil, anneaux à la main"], ["Gants fins"],
+    [["Environ 1 h depuis la cabane", 'c2c']]),
+  vire: r("La terrasse de l'ancienne cabane, puis l'arête vers le bas.", ["Traverser vite et sans s'arrêter dans la zone des pierres", "Ne pas monter trop haut dans la face"], ["Casque bien réglé"],
+    [["Zone appelée « Steinschlag », rester parallèle à l'arête", 'c2c'], ["Juillet 2026 : les guides de Zermatt arrêtent de prendre de nouveaux clients, chaleur et chutes de pierres", 'bl']]),
+  moseley: r("Rappel vers la vire, puis la face est.", ["Assurer la Moseley sur les broches en place", "À la descente : rappel sur les ancrages scellés, ou désescalade assurée"], ["Corde de 50 m, descendeur, autobloquant"],
+    [["Rappels utiles seulement aux deux Moseley et peut-être au Gebiss, les autres « relais » mènent souvent hors voie", 'bs'], ["Corde de 30 m si l'on désescalade, 40-50 m pour le rappel de la Moseley inférieure", 'c2c']]),
+  solvay: r("Abri Solvay lui-même, en vraie urgence (téléphone de secours).", ["Faire le point : heure, forme, météo", "Manger et boire"], ["Doudoune"],
+    [["Demi-tour des guides de Zermatt s'ils n'y sont pas en 2h30 à 3 h", 'dmm'], ["Abri d'urgence, ouvert toute l'année, sans réservation", 'sac'], ["Médiane de 2h10 depuis la cabane sur 11 sorties datées", 'c2c']]),
+  schulter: r("Solvay, 15 minutes plus bas.", ["Chausser les crampons ici au plus tard", "Corde courte, les deux en crampons"], ["Crampons, piolet"],
+    [["« Spätestens ab hier » pour les crampons", 'bs'], ["En bonnes conditions, on monte jusqu'à l'Épaule sans crampons", 'dmm']]),
+  toit: r("L'Épaule, puis Solvay.", ["Monter aux cordes fixes, un seul à la fois par tronçon", "À la descente : rappel ou se faire descendre plutôt que désescalader"], ["Piolet, crampons, autobloquant"],
+    [["Mieux vaut descendre au rappel ou se faire descendre", 'dmm'], ["1 h à 1h15 des cordes fixes au sommet", 'c2c']]),
+  sommet: r("Redescendre tout de suite par le même chemin.", ["Garder la corde courte à la descente", "Boire et manger avant de repartir"], ["Doudoune, lunettes"],
+    [["La plupart des accidents arrivent à la descente, rarement avec un guide", 'srf'], ["Août 2026 : sommet 7h50 depuis un départ à 4h15, cabane vers 11h20", 'c2c']])
+};

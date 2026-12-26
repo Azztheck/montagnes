@@ -1,0 +1,35 @@
+// Panneau Technique de l'arête du Lion, pour une cordée de deux. Longueurs de corde : mémo GSSM (Club alpin suisse). Topo : Camptocamp, SummitPost. Le reste = règles générales
+import { fabrique } from '../../../lib/cordee_moteur.js';
+const SRC = {
+  gssm: ['Longueurs de corde, mémo GSSM (Club alpin suisse)', 'https://cas-diablerets.ch/wp-content/uploads/2025/02/Progression_corde.pdf'],
+  c2c: ['Camptocamp, arête du Lion', 'https://www.camptocamp.org/routes/57744'],
+  sp: ['SummitPost, Cresta del Leone', 'https://www.summitpost.org/cresta-del-leone-liongrat-or-sw-ridge/840797'],
+  o17: ['Sortie du 05/08/2017', 'https://www.camptocamp.org/outings/914094']
+};
+const COR = {
+  sac: ['Corde dans le sac', 'Pas encordés'], fil: ['Corde courte', '3 à 4 m entre vous dans la neige, 6 à 8 m dans un terrain en escalier'],
+  arete: ['Corde tendue derrière les becquets', '8 à 20 m entre vous, toujours un point entre les deux'],
+  fixes: ['Cordes fixes', 'Corde courte entre vous, on monte sur les cordes en place', 'un'], longueur: ['Longueur assurée', 'Le premier grimpe, le second l\'assure au relais', 'arete']
+};
+const O = 'Oui', Q = 'Possible', N = 'Non';
+const TR = {
+  breuil: { c: 'sac', pq: "Sentier et piste jusqu'au refuge.", cr: 'Non', pi: 'Dans le sac', d: [N, N, N, N], m: ["Vérifier le matériel : corde de 50 m, 4 à 6 dégaines, 2 ou 3 friends, descendeur, autobloquants"], b: "Long retour à pied, ou VTT laissé à l'Oriondé", x: "Fatigue : dormir à l'Oriondé et repartir le lendemain", s: [] },
+  orionde: { c: 'sac', pq: "Sentier puis cairns, sans difficulté technique.", cr: "Non en été. Avec neige, selon les névés", pi: 'Accessible', d: [N, Q, N, Q], m: ["Faire le plein d'eau", "Repérer la suite de jour si c'est la première fois"], b: "Facile, mais de nuit les cairns égarent", x: "Perdus : revenir au sentier balisé de la Croce Carrel", s: ['c2c'] },
+  croce: { c: 'sac', pq: "Gradins et névés : on reste libres, encordés seulement si un névé est dur.", cr: "Si les névés sont durs le matin", pi: 'En main sur les névés', d: [N, Q, N, Q], m: ["Traverser bas, sans monter trop tôt sous la tête du Lion"], b: "Névés ramollis l'après-midi", x: "Glissade sur névé : sur le ventre, piolet en panne", s: ['c2c'] },
+  traversee: { c: 'sac', pq: "Zone des pierres : chacun libre, pour passer vite et s'abriter seul.", cr: "Si les névés sont durs", pi: 'En main', d: [N, O, N, Q], m: ["Un par un, sans pause", "Casque, regarder en l'air, crier « caillou »"], b: "Repasser avant la chaleur de l'après-midi", x: "Pierres qui tombent : se coller sous un abri et attendre", s: ['c2c'] },
+  col: { c: 'fixes', pq: "Cordes et chaînes en place jusqu'à la cabane.", cr: "Non en été sec", pi: 'Dans le sac', d: [N, O, N, N], m: ["S'encorder au col, corde courte", "Un seul par tronçon de corde fixe", "Monter en jambes, pas en tractions"], b: "Désescalade le long des cordes ou rappels", x: "Trop dur pour l'un des deux : faire descendre plutôt que continuer, la suite est aussi dure", s: ['c2c', 'sp'] },
+  carrel: { c: 'fixes', pq: "La voie commence à la porte : cordes fixes, cheminée, puis le Mauvais Pas.", cr: 'Non en été sec', pi: 'Dans le sac', d: [N, Q, N, N], m: ["Partir encordés court depuis la cabane", "Ne pas suivre les gradins : cheminée terreuse à gauche, puis traverser à droite"], b: "Rappels sur relais chaînés jusqu'à la cabane", x: "Itinéraire perdu de nuit : attendre le jour au dernier relais", s: ['c2c', 'o17'] },
+  mauvais: { c: 'longueur', pq: "Pas délicat et parfois sans équipement : une longueur assurée.", cr: 'Non en été sec', pi: 'Dans le sac', d: [N, Q, N, N], m: ["Relais, le premier passe avec un friend", "Le second assuré du relais"], b: "Rappel de 25 m", x: "Chute du premier : le relais doit être solide avant qu'il parte", s: ['c2c'] },
+  linceul: { c: 'fixes', pq: "Câble, pente de neige du Linceul par le bord ouest, puis la chaîne de la Grande Corde.", cr: "Oui s'il y a de la neige", pi: 'Accessible', d: [N, O, N, N], m: ["Un seul à la fois sur le câble et la chaîne", "La chaîne se grimpe aussi en libre (IV)"], b: "Rappels sur les relais chaînés", x: "Verglas : crampons, ou demi-tour", s: ['c2c', 'sp'] },
+  tyndall: { c: 'arete', pq: "Arête jusqu'au Pic Tyndall : corde tendue, beaucoup de points.", cr: "Si neige sur le versant nord", pi: 'Accessible', d: [N, Q, Q, N], m: ["Corde tendue derrière les becquets et les broches", "Faire le point au Tyndall : heure, forme, météo"], b: "Désescalade ou rappel dans la neige", x: "Pas au Tyndall vers 8 h-8h30 : demi-tour (notre règle)", s: ['c2c', 'gssm'] },
+  enjambee: { c: 'fil', pq: "Longue arête exposée et peu protégée : corde courte et tendue, on avance ensemble.", cr: "Si neige", pi: 'Accessible', d: [N, Q, Q, N], m: ["Corde courte, très peu de mou", "Désescalader les trois ressauts face au rocher", "Passer un becquet entre vous dès qu'il y en a un"], b: "Même technique, en remontant vers le Tyndall", x: "Glissade : peu de relais pour la retenir, d'où la corde courte et l'attention", s: ['c2c', 'gssm'] },
+  jordan: { c: 'fixes', pq: "Gradins, échelle Jordan, puis corde Pirovano : matériel en place.", cr: 'À mettre pour l\'arête vers le sommet suisse', pi: 'Accessible', d: [N, Q, Q, N], m: ["Attendre son tour à l'échelle", "Un seul par tronçon de corde"], b: "Rappels sur les relais chaînés, attention aux cordes qui coincent", x: "Bouchon à l'échelle : on attend, on ne double pas", s: ['c2c'] }
+};
+const MA = [
+  ["Corde courte", ["Anneaux de buste bloqués, 3 à 4 m entre vous dans la neige, 6 à 8 m dans un terrain en escalier", "Le plus à l'aise est au-dessus : derrière à la descente, devant à la montée", "Corde tendue dans la main du haut, bras un peu plié pour amortir", "Ça n'arrête une glissade qu'au tout début. Dès qu'il faut les deux mains, on change de technique"], ['gssm']],
+  ["Corde tendue derrière les becquets", ["Raccourcir à 8 à 20 m selon le terrain", "Le premier passe la corde derrière les becquets ou dans les broches", "Toujours au moins un point entre vous deux", "Le second récupère les points en passant"], ['gssm']],
+  ["Rappel sur ancrage scellé", ["Se longer au relais avant toute chose", "Vérifier l'ancrage et la cordelette", "Nœud en bout de corde, autobloquant sous le descendeur", "Le premier descend, cherche le relais suivant, se longe, crie « libre »", "Tirer la corde dans l'axe pour qu'elle ne coince pas"], []],
+  ["Monter sur une corde fixe", ["Un seul par tronçon entre deux ancrages", "Les pieds poussent, les bras tiennent : ne pas faire de tractions", "Autobloquant ou poignée si c'est très raide ou verglacé", "Ne pas faire confiance aveuglément : regarder l'état de la corde"], []],
+  ["Arrêter une glissade", ["Réagir dans la première seconde, après la vitesse est trop grande", "Sur le ventre, tête en haut, une main sur la tête du piolet, l'autre en bas du manche", "Panne contre l'épaule, tout le poids dessus", "Avec les crampons : pieds levés"], []]
+];
+export const cordee = fabrique({ SRC, COR, TR, MA, man: "À répéter à deux avant de partir, jusqu'à ne plus réfléchir. Un aide-mémoire ne remplace pas une journée avec un guide.", toute: ['gssm', 'c2c'] });
