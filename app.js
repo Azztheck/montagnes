@@ -1,6 +1,6 @@
 import { onglet as horaire } from 'v/horaire';
 import { onglet as meteo } from 'm/meteo';
-import topo from './ui/topo.js?v=16';
+import topo from './ui/topo.js?v=18';
 import { refuges } from 'm/refuges';
 import * as THREE from 'three';
 import { Nav } from './nav.js';
@@ -358,17 +358,17 @@ let vlocL = null; async function vloc(id) { if (!LOCAL) return null; vlocL ??= f
 function vlStop() { if (!VL) return; const o = VL; VL = null; o.v.pause(); o.v.removeAttribute('src'); o.v.load(); o.tx.dispose(); o.r.dispose(); o.r.forceContextLoss(); }
 function vlMonte(u, t) { vlStop(); const c = $('#vcadre'), v = document.createElement('video'); c.innerHTML = ''; Object.assign(v, { src: u, muted: true, playsInline: true, preload: 'auto' });
   const r = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' }); r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.domElement.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none'; c.appendChild(r.domElement);
-  const sc = new THREE.Scene(), g = new THREE.SphereGeometry(500, 96, 48), tx = new THREE.VideoTexture(v); g.scale(-1, 1, 1); tx.colorSpace = THREE.SRGBColorSpace; sc.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: tx })));
-  const cm = new THREE.PerspectiveCamera(70, 1, .1, 1000); cm.rotation.order = 'YXZ'; const o = VL = { v, r, tx, yaw: 0, pitch: 0, fov: 90 };
+  const sc = new THREE.Scene(), g = new THREE.SphereGeometry(500, 96, 48), tx = new THREE.VideoTexture(v); g.scale(-1, 1, 1); tx.colorSpace = THREE.SRGBColorSpace; const boule = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: tx })), droit = new THREE.Group(); boule.rotation.y = -Math.PI / 2; droit.add(boule); sc.add(droit);
+  const cm = new THREE.PerspectiveCamera(70, 1, .1, 1000); cm.rotation.order = 'YXZ'; const o = VL = { v, r, tx, yaw: 0, pitch: 0, fov: 90, droit };
   const etat = () => { if (VL !== o) return; yt.t = v.currentTime; yt.ts = performance.now(); yt.etat = v.ended ? 0 : v.paused ? 2 : 1; if (yt.etat === 1 && performance.now() - main > 800) libre = false; redessine(); };
   ['play', 'playing', 'pause', 'seeked', 'ended'].forEach(n => v.addEventListener(n, etat));
   v.addEventListener('timeupdate', () => { if (VL === o && performance.now() > (yt.saut || 0)) { yt.t = v.currentTime; yt.ts = performance.now(); } });
   v.addEventListener('loadedmetadata', () => { v.currentTime = t; yt.vu = true; vtMet(); v.play().catch(() => { }); }, { once: true });
   // champ de YouTube = mesuré sur le grand côté
   const dessine = () => { if (VL !== o) return; requestAnimationFrame(dessine); const w = c.clientWidth, h = c.clientHeight; if (!w || !h) return; if (r.domElement.width !== Math.round(w * r.getPixelRatio())) r.setSize(w, h, false);
-    const a = w / h, f = o.fov * RAD; cm.aspect = a; cm.fov = (a >= 1 ? 2 * Math.atan(Math.tan(f / 2) / a) : f) / RAD; cm.rotation.y = Math.PI / 2 + o.yaw * RAD; cm.rotation.x = o.pitch * RAD; cm.updateProjectionMatrix(); r.render(sc, cm); }; dessine(); }
-function vlDit(f, a) { const v = VL.v; if (f === 'playVideo') v.play().catch(() => { }); else if (f === 'pauseVideo') v.pause(); else if (f === 'seekTo') v.currentTime = a[0]; else if (f === 'mute') v.muted = true; else if (f === 'unMute') v.muted = false; else if (f === 'setVolume') v.volume = a[0] / 100; else if (f === 'setSphericalProperties') Object.assign(VL, { yaw: a[0].yaw, pitch: a[0].pitch, fov: a[0].fov }); }
-const ytDit = (func, ...args) => VL ? vlDit(func, args) : $('#vcadre iframe')?.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args }), '*');
+    const a = w / h, f = o.fov * RAD; cm.aspect = a; cm.fov = (a >= 1 ? 2 * Math.atan(Math.tan(f / 2) / a) : f) / RAD; cm.rotation.y = o.yaw * RAD; cm.rotation.x = o.pitch * RAD; cm.updateProjectionMatrix(); r.render(sc, cm); }; dessine(); }
+function vlDit(f, a) { const v = VL.v; if (f === 'playVideo') v.play().catch(() => { }); else if (f === 'pauseVideo') v.pause(); else if (f === 'seekTo') v.currentTime = a[0]; else if (f === 'mute') v.muted = true; else if (f === 'unMute') v.muted = false; else if (f === 'setVolume') v.volume = a[0] / 100; else if (f === 'setSphericalProperties') { Object.assign(VL, { yaw: a[0].monde.yaw, pitch: a[0].monde.pitch, fov: a[0].fov }); VL.droit.quaternion.copy(a[0].monde.T).invert(); } }
+const ytDit = (func, ...args) => VL ? vlDit(func, args) : (args[0]?.monde && (args = [{ ...args[0], monde: undefined }]), $('#vcadre iframe')?.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args }), '*'));
 addEventListener('message', e => { const f = $('#vcadre iframe'); if (!f || e.source !== f.contentWindow || typeof e.data !== 'string') return; let d; try { d = JSON.parse(e.data); } catch { return; } const n = d.info; if (!n || typeof n !== 'object') return; yt.vu = true; if (n.duration > 1) yt.duree = n.duration;
   if (n.playerState !== undefined) { yt.t = ytTemps(); yt.ts = performance.now(); yt.etat = n.playerState; if (yt.etat > 0) $('#vbloc')?.remove(); if (yt.etat === 1) vtMet(); if (yt.etat === 1 && performance.now() - main > 800) libre = false; } if (n.currentTime !== undefined && performance.now() > (yt.saut || 0)) { yt.t = n.currentTime; yt.ts = performance.now(); } redessine(); });
 setInterval(() => { if (duo && yt.id && !yt.vu) $('#vcadre iframe')?.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), '*'); }, 250);
@@ -381,12 +381,12 @@ function ytSaute(t) { yt.t = t; yt.ts = performance.now(); yt.saut = yt.ts + 500
 // ---------- vidéos 360 : la caméra de la vidéo tourne avec la POV (dans le lecteur YouTube, glisser à la souris ne tourne rien : ça met en pause) ----------
 const vise = { a: null, t: 0 }, RAD = Math.PI / 180, court = a => Math.atan2(Math.sin(a), Math.cos(a));
 const plan360 = (id, t) => { const L = P360[id]; let k = 0; while (k + 1 < L.length && L[k + 1].d <= t) k++; return k; };
-function a360(id, t) { const p = P360[id][plan360(id, t)], K = p.k; let i = 0; while (i < K.length - 2 && K[i + 1][0] <= t) i++; const a = K[i], b = K[Math.min(i + 1, K.length - 1)], u = b[0] > a[0] ? clamp((t - a[0]) / (b[0] - a[0]), 0, 1) : 0; return { p, s: Math.min(LON, a[1] + (b[1] - a[1]) * u), az: (a[2] + (b[2] - a[2]) * u) * RAD }; }
+function a360(id, t) { const p = P360[id][plan360(id, t)], K = p.k; let i = 0; while (i < K.length - 2 && K[i + 1][0] <= t) i++; const a = K[i], b = K[Math.min(i + 1, K.length - 1)], u = b[0] > a[0] ? clamp((t - a[0]) / (b[0] - a[0]), 0, 1) : 0; return { p, s: Math.min(LON, a[1] + (b[1] - a[1]) * u), az: (a[2] + (b[2] - a[2]) * u) * RAD, pi: ((a[3] || 0) + ((b[3] || 0) - (a[3] || 0)) * u) * RAD, ro: ((a[4] || 0) + ((b[4] || 0) - (a[4] || 0)) * u) * RAD }; }
 // après un clic dans la vidéo, le clavier reste chez YouTube : on le reprend dès que la souris revient sur la page
 addEventListener('pointermove', () => { if (document.activeElement?.tagName === 'IFRAME' && !document.fullscreenElement) { document.activeElement.blur(); $('#bvid').focus({ preventScroll: true }); } });
 // envoie au lecteur la direction de la POV ; même largeur de champ des deux côtés pour comparer
-function tourne(t) { if (!yt.vu) return; const n = performance.now(); if (n - vise.t < 45) return; const yaw = -court(pov.lacet - a360(yt.id, t).az) / RAD, pitch = clamp(pov.tang / RAD, -89, 89), c = $('#vcadre'), haut = Math.max(1, c.clientHeight / Math.max(1, c.clientWidth)), fov = clamp(2 * Math.atan(Math.tan(cam.fov * RAD / 2) * cam.aspect * haut) / RAD, 30, 120), cle = [yaw, pitch, fov].map(v => v.toFixed(1)).join();
-  if (cle === vise.a && n - vise.t < 1500) return; vise.a = cle; vise.t = n; ytDit('setSphericalProperties', { yaw: (yaw + 360) % 360, pitch, roll: 0, fov, enableOrientationSensor: false }); }
+function tourne(t) { if (!yt.vu) return; const n = performance.now(); if (n - vise.t < 45) return; const A3 = a360(yt.id, t), yaw = -court(pov.lacet - A3.az) / RAD, pitch = clamp(pov.tang / RAD, -89, 89), c = $('#vcadre'), fov = clamp(2 * Math.atan(Math.tan(cam.fov * RAD / 2) * Math.max(c.clientWidth, c.clientHeight) / Math.max(1, ren.domElement.clientHeight)) / RAD, 30, 120), T = new THREE.Quaternion().setFromEuler(new THREE.Euler(A3.pi, 0, A3.ro, 'XYZ')), q = new THREE.Euler().setFromQuaternion(T.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(pitch * RAD, yaw * RAD, 0, 'YXZ'))), 'YXZ'), cle = [q.y / RAD, q.x / RAD, q.z / RAD, fov].map(v => v.toFixed(1)).join();
+  if (cle === vise.a && n - vise.t < 1500) return; vise.a = cle; vise.t = n; ytDit('setSphericalProperties', { yaw: (q.y / RAD + 360) % 360, pitch: q.x / RAD, roll: q.z / RAD, fov, enableOrientationSensor: false, monde: { yaw, pitch, T } }); }
 // la vidéo mène : la POV avance avec elle et regarde dans le sens de la marche tant qu'on ne tourne pas la vue
 function suis360(dt) { const t = ytTemps(), L = P360[yt.id], k = plan360(yt.id, t), { p, s } = a360(yt.id, t), n = L[k + 1], neuf = k !== yt.k;
   if (yt.etat === 1 && t >= p.f - .5 && yt.fin !== k && (!n || Math.abs(n.k[0][1] - s) > 300)) { yt.fin = k; ytDit('pauseVideo'); return; } // la suite est filmée loin d'ici : on s'arrête, ▶ continue

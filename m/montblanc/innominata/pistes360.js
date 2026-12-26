@@ -2,9 +2,9 @@
 // Reprise du calage du Goûter (scripts/calage360/remap_voie.py) : le haut de la voie (Vallot, Bosses, Tournette, sommet) est commun. Aucune 360 trouvée pour le reste de cette voie.
 export const P360 = {
   '2XnL61iWss0': [
-    {d:1002,f:1035,sens:1,sur:0,k:[[1007,7705,118],[1010,7705,129]]},
+    {d:1002,f:1035,sens:1,sur:1,k:[[1020,7705,109,-2,-4],[1021,7705,104,-3,-4],[1024,7705,83,-2,-6],[1027,7705,56,1,-6],[1028,7705,-57,3,3],[1030,7705,-78,2,4],[1032,7705,-94,1,4]]},
   ],
   'ZrpL6pBshNU': [
-    {d:440,f:506,sens:1,sur:0,k:[[482,7705,90],[486,7705,83],[490,7705,82],[498,7705,87],[502,7705,79]]},
+    {d:440,f:506,sens:1,sur:1,k:[[488,7705,-99,1,0],[496,7705,-177,0,-1],[504,7705,-177,-1,-1]]},
   ],
 };

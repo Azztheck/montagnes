@@ -11,5 +11,5 @@ export const VIDEOS = {
   linceul: [[V, 765, 830, 'Vers le Linceul', v]],
   tyndall: [[V, 830, 925, 'L\'arête vers le Pic Tyndall', v]],
   jordan: [[V, 925, 1000, 'L\'échelle Jordan et la corde Pirovano', v]],
-  sommet: [['MhzDtnBwZI0', 0, 307, 'Du sommet italien au sommet suisse', 'Mise en ligne en août 2022'], [V, 1000, 1034, 'Au sommet', v]]
+  sommet: [['MhzDtnBwZI0', 0, 307, 'Du sommet italien au sommet suisse', 'Mise en ligne en août 2022'], ['BvglA2sa0-Y', 0, 181, 'La traversée du sommet jusqu\'à la croix italienne', 'Vidéo de alpy4000'], ['HR8DeHHzWjs', 0, 457, 'L\'arête entre les deux sommets', 'Vidéo de Dave Helland'], ['3q31anADRMk', 840, 1366, 'L\'arête du sommet, venu du Hörnli', 'Mise en ligne en octobre 2021, en été'], [V, 1000, 1034, 'Au sommet', v]]
 };

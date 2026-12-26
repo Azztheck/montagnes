@@ -28,8 +28,14 @@ export default A => {
   const bv = [...p.querySelectorAll('#vits button')]; bv.forEach(b => b.onclick = () => { A.vitesse(+b.dataset.v); b.blur(); });
   // place de la 3D ; la vidéo prend exactement la même taille à côté (ou dessous sur téléphone)
   A.MISE.marge = 20; A.MISE.rect = d => { const W = innerWidth, h = innerHeight - (d && !tel() ? 46 : 0); if (C.contains('tech') && C.contains('det')) C.remove('tech'); const D = C.contains('tech') && !tel() ? Math.min(392, W * .4) : 0, w = W - D; document.body.style.setProperty('--d', D + 'px'); on(document.body, 'bande', bande(d)); on(document.body, 'tel', tel());
-    if (tel()) { const b = h - (d ? 296 : 204), v = d ? Math.floor((b - 3) / 2) : b; vide(0, v + 3, w, v); return [0, 0, w, v]; }
-    const g = C.contains('det') ? C.contains('large') && !d ? Math.min(880, Math.max(392, w * .58)) : Math.min(392, w * .45) : bande(d) ? (d && h >= 560 && w > 1000 ? 312 : 184) : 392, l = d ? Math.floor((w - g - 3) / 2) : w - g; document.body.style.setProperty('--g', g + 'px'); vide(g + l + 3, 0, l, h); return [g, 0, l, h]; };
+    if (tel()) { const b = h - (d ? 296 : 204), v = d ? Math.floor((b - 3) * part) : b; vide(0, v + 3, w, b - v - 3); poseSep(true, 0, b, 0, v - 10, w, 23); return [0, 0, w, v]; }
+    const g = C.contains('det') ? C.contains('large') && !d ? Math.min(880, Math.max(392, w * .58)) : Math.min(392, w * .45) : bande(d) ? (d && h >= 560 && w > 1000 ? 312 : 184) : 392, l = d ? Math.floor((w - g - 3) * part) : w - g; document.body.style.setProperty('--g', g + 'px'); vide(g + l + 3, 0, w - g - l - 3, h); poseSep(false, g, w - g, g + l - 5, 0, 13, h); return [g, 0, l, h]; };
+  // séparation entre la 3D et la vidéo : on la glisse, double-clic = moitié-moitié
+  const sp = el('<div id="sepa" role="separator" aria-label="Glisser pour agrandir un côté" title="Glisse pour agrandir un côté, double-clic pour remettre au milieu"><i></i></div>'); let part = clampP(+localStorage.getItem('part') || .5), sR = null, sF = 0;
+  function clampP(v) { return Math.min(.85, Math.max(.15, v)); }
+  const partMet = v => { part = clampP(v); try { localStorage.setItem('part', part); } catch { } if (!sF) sF = requestAnimationFrame(() => { sF = 0; A.taille(); }); };
+  sp.onpointerdown = e => { sR = true; sp.setPointerCapture(e.pointerId); C.add('glisse'); e.preventDefault(); }; sp.onpointermove = e => { if (sR) partMet(sp._v ? (e.clientY - sp._a) / sp._l : (e.clientX - sp._a) / sp._l); }; sp.onpointerup = sp.onpointercancel = () => { sR = null; C.remove('glisse'); }; sp.ondblclick = () => partMet(.5);
+  const poseSep = (v, a, l, x, y, w, h) => { sp._v = v; sp._a = a; sp._l = l; sp.className = v ? 'v' : ''; Object.assign(sp.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' }); };
   const vide = (x, y, w, h) => Object.assign($('#video').style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', right: 'auto', bottom: 'auto' });
   const V = $('#voie'), sv = V.querySelector('svg'), h1 = p.querySelector('h1'), ch = p.querySelector('.ch'), bt = {}; p.querySelectorAll('[data-a]').forEach(b => bt[b.dataset.a] = b);
   let B = [], X, Y, der = -1;
