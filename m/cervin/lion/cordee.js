@@ -6,11 +6,6 @@ const SRC = {
   sp: ['SummitPost, Cresta del Leone', 'https://www.summitpost.org/cresta-del-leone-liongrat-or-sw-ridge/840797'],
   o17: ['Sortie du 05/08/2017', 'https://www.camptocamp.org/outings/914094']
 };
-const COR = {
-  sac: ['Corde dans le sac', 'Pas encordés'], fil: ['Corde courte', '3 à 4 m entre vous dans la neige, 6 à 8 m dans un terrain en escalier'],
-  arete: ['Corde tendue derrière les becquets', '8 à 20 m entre vous, toujours un point entre les deux'],
-  fixes: ['Cordes fixes', 'Corde courte entre vous, on monte sur les cordes en place', 'un'], longueur: ['Longueur assurée', 'Le premier grimpe, le second l\'assure au relais', 'arete']
-};
 const O = 'Oui', Q = 'Possible', N = 'Non';
 const TR = {
   breuil: { c: 'sac', pq: "Sentier et piste jusqu'au refuge.", cr: 'Non', pi: 'Dans le sac', d: [N, N, N, N], m: ["Vérifier le matériel : corde de 50 m, 4 à 6 dégaines, 2 ou 3 friends, descendeur, autobloquants"], b: "Long retour à pied, ou VTT laissé à l'Oriondé", x: "Fatigue : dormir à l'Oriondé et repartir le lendemain", s: [] },
@@ -25,11 +20,4 @@ const TR = {
   enjambee: { c: 'fil', pq: "Longue arête exposée et peu protégée : corde courte et tendue, on avance ensemble.", cr: "Si neige", pi: 'Accessible', d: [N, Q, Q, N], m: ["Corde courte, très peu de mou", "Désescalader les trois ressauts face au rocher", "Passer un becquet entre vous dès qu'il y en a un"], b: "Même technique, en remontant vers le Tyndall", x: "Glissade : peu de relais pour la retenir, d'où la corde courte et l'attention", s: ['c2c', 'gssm'] },
   jordan: { c: 'fixes', pq: "Gradins, échelle Jordan, puis corde Pirovano : matériel en place.", cr: 'À mettre pour l\'arête vers le sommet suisse', pi: 'Accessible', d: [N, Q, Q, N], m: ["Attendre son tour à l'échelle", "Un seul par tronçon de corde"], b: "Rappels sur les relais chaînés, attention aux cordes qui coincent", x: "Bouchon à l'échelle : on attend, on ne double pas", s: ['c2c'] }
 };
-const MA = [
-  ["Corde courte", ["Anneaux de buste bloqués, 3 à 4 m entre vous dans la neige, 6 à 8 m dans un terrain en escalier", "Le plus à l'aise est au-dessus : derrière à la descente, devant à la montée", "Corde tendue dans la main du haut, bras un peu plié pour amortir", "Ça n'arrête une glissade qu'au tout début. Dès qu'il faut les deux mains, on change de technique"], ['gssm']],
-  ["Corde tendue derrière les becquets", ["Raccourcir à 8 à 20 m selon le terrain", "Le premier passe la corde derrière les becquets ou dans les broches", "Toujours au moins un point entre vous deux", "Le second récupère les points en passant"], ['gssm']],
-  ["Rappel sur ancrage scellé", ["Se longer au relais avant toute chose", "Vérifier l'ancrage et la cordelette", "Nœud en bout de corde, autobloquant sous le descendeur", "Le premier descend, cherche le relais suivant, se longe, crie « libre »", "Tirer la corde dans l'axe pour qu'elle ne coince pas"], []],
-  ["Monter sur une corde fixe", ["Un seul par tronçon entre deux ancrages", "Les pieds poussent, les bras tiennent : ne pas faire de tractions", "Autobloquant ou poignée si c'est très raide ou verglacé", "Ne pas faire confiance aveuglément : regarder l'état de la corde"], []],
-  ["Arrêter une glissade", ["Réagir dans la première seconde, après la vitesse est trop grande", "Sur le ventre, tête en haut, une main sur la tête du piolet, l'autre en bas du manche", "Panne contre l'épaule, tout le poids dessus", "Avec les crampons : pieds levés"], []]
-];
-export const cordee = fabrique({ SRC, COR, TR, MA, man: "À répéter à deux avant de partir, jusqu'à ne plus réfléchir. Un aide-mémoire ne remplace pas une journée avec un guide.", toute: ['gssm', 'c2c'] });
+export const corde = fabrique({ SRC, TR, toute: ['gssm', 'c2c'] });

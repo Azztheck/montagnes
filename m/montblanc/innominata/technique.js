@@ -33,7 +33,7 @@ export const TECH = {
   amedee: r("Le grand couloir, dans l'autre sens.", ["Couloir-rampe étroit de neige et glace sous une tour rouge surplombante", "Arête de la Pointe Louis Amédée : 3-4, puis glace-mixte à 50°", "Broches à glace dans la rampe"], ["4 broches à glace, 2 piolets"],
     [["Couloir-rampe puis arête de la Pointe Louis Amédée, 2h30", 'c2c'], ["Quatre broches utilisées dans la rampe vers l'arête (juin 2026)", 'o26a']]),
   brouillard: r("Retour par la Pointe Louis Amédée.", ["Corde tendue ou longueurs courtes selon la glace", "Corniches : passer tôt, neige dure"], ["Broches à glace, 2 piolets"],
-    [["Arête rocheuse puis neigeuse puis de nouveau rocheuse, grand ressaut par la droite", 'c2c'], ["Bleu glace sur l'arête, longueurs avec 4 broches (juin 2026)", 'o26a'], ["Jonction avec l'arête du Brouillard vers 6h30 (juin 2026)", 'o26a']]),
+    [["Arête rocheuse puis neigeuse puis de nouveau rocheuse, grand ressaut par la droite", 'c2c'], ["Glace bleue sur l'arête, longueurs avec 4 broches (juin 2026)", 'o26a'], ["Jonction avec l'arête du Brouillard vers 6h30 (juin 2026)", 'o26a']]),
   courmayeur: r("Retour par l'arête du Brouillard.", ["Traversée à flanc au-dessus de la face SW, glace ou neige, 35°", "Ou passer par le sommet du Mont Blanc de Courmayeur"], ["Piolets, crampons"],
     [["Traversée à flanc évidente au-dessus de la face SW, 35°, attention aux plaques", 'c2c'], ["Glace affleurante dans la traversée sous le Mont Blanc de Courmayeur (juin 2025)", 'o25b']]),
   sommet: r("Redescendre tout de suite.", ["Trois descentes possibles : Bosses et Goûter, 3 Monts, voie normale italienne", "Boire et manger avant de partir"], ["Doudoune, lunettes"],

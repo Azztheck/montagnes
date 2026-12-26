@@ -7,8 +7,8 @@ const H = {
   BASE: { m: [5.75, 2.9, 1.4, 0.9, 1.9], d: [1.1, 0.6, 0.8, 1.75, 5] },
   PLANS: [
     { id: 'g2', nom: '2 jours, nuit à Gonella', vu: "Le plus courant : montée au refuge le premier jour, départ vers minuit trente, sommet, retour au refuge puis au parking le même jour", d: [7, 0.75], j: [['bas', 'gonella'], ['gonella', 'haut', 'bas']] },
-    { id: 'g3', nom: '3 jours, on redort à Gonella', vu: "On redort au refuge après le sommet, et on rentre le troisième jour : plus de repos pour la longue descente du Miage", d: [7, 0.75, 7], j: [['bas', 'gonella'], ['gonella', 'haut', 'gonella'], ['gonella', 'bas']] }],
-  intro: "Calé sur les cordées publiées sur Camptocamp, pauses comprises. Le rythme règle tout d'un coup. La descente par le refuge du Goûter, côté français, n'est pas calculée ici.",
+    { id: 'g3', nom: '3 jours, deuxième nuit à Gonella', vu: "Deuxième nuit au refuge après le sommet, retour le troisième jour : plus de repos pour la longue descente du Miage", d: [7, 0.75, 7], j: [['bas', 'gonella'], ['gonella', 'haut', 'gonella'], ['gonella', 'bas']] }],
+  intro: "Calé sur les cordées publiées sur Camptocamp, pauses comprises. Le rythme s'applique à toutes les durées. La descente par le refuge du Goûter, côté français, n'est pas calculée ici.",
   departs: `<ul><li><b>Du refuge Gonella</b> : réveil vers minuit, petit déjeuner à minuit, départ entre 0h30 et 1h dans la majorité des sorties de 2018 à 2025 ; quelques-uns à 2h</li><li>Les gardiens donnent <b>10h</b> comme heure limite au sommet, après quoi il faut descendre côté Goûter</li><li>Arrivée à Vallot entre 5h et 6h45 selon les sorties</li></ul><p class="src">Heures lues dans les sorties Camptocamp ; heure limite : sortie du 09/07/2022.</p>`,
   vraiesIntro: `<p>77 sorties publiées. Refuge → sommet : médiane 7h (18 sorties avec heures, de 5h30 à 9h). Sommet → refuge : de 3h45 à 5h. Accès au refuge : de 4h15 à 7h. Presque toutes de juin à septembre ; 10 sorties en avril-mai, à ski.</p>`,
   VRAIES: [

@@ -7,10 +7,10 @@ const H = {
   BASE: { m: [2, 3.25, 3, 1.9], d: [1.9, 3, 2.75, 2] },
   PLANS: [
     { id: 'c2', nom: '2 jours, nuit à la cabane Carrel', vu: "Le plus courant : Breuil → Carrel le premier jour (médiane 5h15), sommet et retour à Breuil le lendemain", d: [9, 4.5], j: [['bas', 'carrel'], ['carrel', 'haut', 'bas']] },
-    { id: 'c3', nom: '3 jours, Oriondé puis Carrel', vu: "Plus doux pour l'acclimatation : nuit à l'Oriondé, puis à la Carrel, et redescente le troisième jour ou le soir du sommet", d: [14, 8, 4.5], j: [['bas', 'orionde'], ['orionde', 'carrel'], ['carrel', 'haut', 'bas']] },
-    { id: 'c3b', nom: '3 jours, retour dormir à la Carrel', vu: "On redort à la cabane après le sommet : utile si la descente traîne (une sortie sur quatre met plus de 6 h)", d: [9, 4.5, 8], j: [['bas', 'carrel'], ['carrel', 'haut', 'carrel'], ['carrel', 'bas']] },
+    { id: 'c3', nom: '3 jours, Oriondé puis Carrel', vu: "Meilleure acclimatation : nuit à l'Oriondé, puis à la Carrel, et redescente le troisième jour ou le soir du sommet", d: [14, 8, 4.5], j: [['bas', 'orionde'], ['orionde', 'carrel'], ['carrel', 'haut', 'bas']] },
+    { id: 'c3b', nom: '3 jours, retour dormir à la Carrel', vu: "Deuxième nuit à la cabane après le sommet, utile en cas de descente lente (une sortie sur quatre met plus de 6 h)", d: [9, 4.5, 8], j: [['bas', 'carrel'], ['carrel', 'haut', 'carrel'], ['carrel', 'bas']] },
     { id: 'j1', nom: "D'une traite depuis Breuil", vu: "Pour cordées rapides et acclimatées : de 13h30 à 18h45 voiture à voiture sur les récits, souvent avec un VTT jusqu'à l'Oriondé", d: [3], j: [['bas', 'haut', 'bas']] }],
-  intro: "Calé sur les cordées publiées sur Camptocamp, pauses comprises. Le rythme règle tout d'un coup.",
+  intro: "Calé sur les cordées publiées sur Camptocamp, pauses comprises. Le rythme s'applique à toutes les durées.",
   departs: `<ul><li><b>De la cabane Carrel</b> : médiane 4h36, la moitié entre 4 h et 5 h (37 sorties)</li><li>Quelques départs de nuit depuis l'Oriondé (1h50) ou de Breuil (3 h) pour la journée</li><li>Un récit conseille de ne pas partir avant 5 h pour ne pas chercher l'itinéraire au-dessus de la cabane dans le noir</li></ul><p class="src">Heures lues dans les sorties Camptocamp.</p>`,
   vraiesIntro: `<p>71 sorties publiées, de juillet à octobre, aucune en hiver. Cabane → sommet : médiane 4h55 ; sommet → cabane : médiane 4h55 aussi. Dernières hivernales connues : 1882 et 1936.</p>`,
   VRAIES: [

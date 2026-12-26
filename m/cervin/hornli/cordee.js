@@ -6,11 +6,6 @@ const SRC = {
   bs: ['bergsteigen.com, Hörnligrat', 'https://www.bergsteigen.com/touren/klettern/matterhorn-hoernligrat/'],
   dmm: ['Dougal Tavener, guide UIAGM (DMM)', 'https://dmmwales.com/blogs/knowledge/climbing-the-matterhorn']
 };
-const COR = {
-  sac: ['Corde dans le sac', 'Pas encordés'], fil: ['Corde courte', '3 à 4 m entre vous dans la neige, 6 à 8 m dans un terrain en escalier'],
-  arete: ['Corde tendue derrière les becquets', '8 à 20 m entre vous, toujours un point entre les deux'],
-  fixes: ['Cordes fixes', 'Corde courte entre vous, on monte sur les cordes en place', 'un'], longueur: ['Longueur assurée', 'Le premier grimpe, le second l\'assure au relais', 'arete']
-};
 const O = 'Oui', Q = 'Possible', N = 'Non';
 const TR = {
   zermatt: { c: 'sac', pq: "Village et remontées : rien à faire.", cr: 'Non', pi: 'Dans le sac', d: [N, N, N, N], m: ["Vérifier le matériel en double : 50 m de corde, dégaines, descendeur, autobloquants"], b: "Dernière benne du Schwarzsee vers 16h30-17h en été", x: "Benne ratée : 2 h à pied jusqu'à Zermatt", s: [] },
@@ -25,11 +20,4 @@ const TR = {
   schulter: { c: 'fil', pq: "Arête plus large et neigeuse : corde courte en crampons.", cr: "Oui, au plus tard ici", pi: 'En main, côté pente', d: [N, Q, Q, N], m: ["Chausser les crampons à l'abri du vent", "Corde courte, 3 à 4 m dans la neige"], b: "Corde courte, le plus solide derrière", x: "Glissade : réagir dans la première seconde, sur le ventre, piolet en panne", s: ['bs', 'dmm', 'gssm'] },
   toit: { c: 'fixes', pq: "Partie la plus raide : de grosses cordes fixes, puis névés.", cr: 'Oui', pi: 'En main au-dessus des cordes', d: [N, Q, Q, N], m: ["Un seul à la fois par tronçon de corde fixe", "Autobloquant ou main solide sur la corde fixe", "Névés : corde courte, toutes les pointes dans la neige"], b: "Rappel ou se faire descendre plutôt que désescalader", x: "Glace vive sans être à l'aise : demi-tour à l'Épaule", s: ['dmm', 'c2c'] }
 };
-const MA = [
-  ["Corde courte", ["Anneaux de buste bloqués, 3 à 4 m entre vous dans la neige, 6 à 8 m dans un terrain en escalier", "Le plus à l'aise est au-dessus : derrière à la descente, devant à la montée", "Corde tendue dans la main du haut, bras un peu plié pour amortir", "Ça n'arrête une glissade qu'au tout début. Dès qu'il faut les deux mains, on change de technique"], ['gssm']],
-  ["Corde tendue derrière les becquets", ["Raccourcir à 8 à 20 m selon le terrain", "Le premier passe la corde derrière les becquets ou dans les broches", "Toujours au moins un point entre vous deux", "Le second récupère les points en passant"], ['gssm']],
-  ["Rappel sur ancrage scellé", ["Se longer au relais avant toute chose", "Vérifier l'ancrage et la cordelette", "Nœud en bout de corde, autobloquant sous le descendeur", "Le premier descend, cherche le relais suivant, se longe, crie « libre »", "Tirer la corde dans l'axe pour qu'elle ne coince pas"], []],
-  ["Monter sur une corde fixe", ["Un seul par tronçon entre deux ancrages", "Les pieds poussent, les bras tiennent : ne pas faire de tractions", "Autobloquant ou poignée si c'est très raide ou verglacé", "Ne pas faire confiance aveuglément : regarder l'état de la corde"], []],
-  ["Arrêter une glissade", ["Réagir dans la première seconde, après la vitesse est trop grande", "Sur le ventre, tête en haut, une main sur la tête du piolet, l'autre en bas du manche", "Panne contre l'épaule, tout le poids dessus", "Avec les crampons : pieds levés"], []]
-];
-export const cordee = fabrique({ SRC, COR, TR, MA, man: "À répéter à deux avant de partir, jusqu'à ne plus réfléchir. Un aide-mémoire ne remplace pas une journée avec un guide.", toute: ['gssm', 'c2c'] });
+export const corde = fabrique({ SRC, TR, toute: ['gssm', 'c2c'] });

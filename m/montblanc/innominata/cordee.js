@@ -12,11 +12,6 @@ const SRC = { ...SRC0,
   se: ["Camptocamp, arête SE de la Punta Innominata", 'https://www.camptocamp.org/routes/54684'],
   o24: ['Sortie du 23/07/2024', 'https://www.camptocamp.org/outings/1673759']
 };
-const COR = {
-  sac: ['Corde dans le sac', 'Pas encordés'], glacier: ['Corde de glacier', 'Environ 18 m entre vous, un nœud tous les 2 m'], un: ['Un par un', 'Pas de corde tendue entre vous sans point fixe'],
-  arete: ['Corde tendue derrière les becquets', '8 à 20 m entre vous, toujours un point entre les deux'], fil: ['Corde courte', '3 à 4 m entre vous dans la neige, sans mou'], double: ['Glacier, puis corde courte', '18 m sur le glacier, 3 à 4 m dès que ça devient étroit'],
-  longueur: ['Longueur assurée', 'Le premier grimpe, le second l\'assure au relais', 'arete']
-};
 const O = 'Oui', Q = 'Possible', N = 'Non';
 const TR = {
   freney: { c: 'sac', pq: "Sentier : rien de technique.", cr: 'Non', pi: 'Dans le sac', d: [N, N, N, N], m: ["Sac de deux jours préparé, eau pour la montée"], b: "Retour par le même sentier si besoin", x: "Pas de pont fonctionnel plus haut : repasser par les ponts du bas", s: ['c2c'] },
@@ -31,13 +26,4 @@ const TR = {
   courmayeur: { c: 'fil', pq: "Traversée à flanc au-dessus de la face SW.", cr: 'Oui', pi: 'En main côté pente', d: [N, N, Q, O], m: ["Corde courte, piolet côté pente", "Décider : éviter ou franchir le sommet de Courmayeur"], b: "Retour par la même arête", x: "Plaque à vent dans la traversée : renoncer", s: ['c2c'] }
 };
 
-const MA = [
-  ["S'encorder à deux pour le glacier", ["Chacun s'encorde à un bout de la corde", "Régler environ 18 m entre vous avec des anneaux de buste bloqués : avec 50 m, il reste 16 m de réserve chacun", "Faire un nœud tous les 2 m sur la partie du milieu", "Préparer sur le baudrier : broche, sangle de 120 cm, poulie bloqueur, bloqueur, 3 mousquetons à vis", "Marcher corde tendue, sans anneaux à la main"], ['p2', 'gssm']],
-  ["Sortir l'autre d'une crevasse", ["Se jeter au sol et bloquer. Reculer ou s'asseoir pieds plantés si ça tient", "Sans lâcher : planter un ancrage. Glace : une broche, deux dès que possible. Neige : corps-mort", "Transférer le poids sur l'ancrage avec un autobloquant, doucement, puis doubler l'ancrage", "Aller au bord en restant assuré, parler à l'autre, glisser un sac ou un piolet sous la corde", "L'autre est valide : mouflage boucle (divise par 2, il aide) ou mouflage simple (divise par 3)", "Il ne peut pas aider : mariner double (divise par 7), il faut une cordelette de 5 m", "Un nœud arrive à la poulie : passer la charge sur le bloqueur du bas relié à un anneau long, défaire le nœud, reprendre", "La corde vers l'autre ne doit jamais avoir de mou", "Appeler le 112 tôt : à deux, il faut souvent de l'aide"], ['pm', 'pn']],
-  ["Corde courte", ["Anneaux de buste bloqués, 3 à 4 m entre vous dans la neige, 6 à 8 m dans un terrain en escalier", "Le plus à l'aise est au-dessus : derrière à la descente, devant à la montée", "Corde tendue dans la main du haut, bras un peu plié pour amortir", "Ça n'arrête une glissade qu'au tout début. Dès qu'il faut les deux mains, on change de technique"], ['gssm']],
-  ["Micro-longueur", ["15 à 20 m, aussi court que possible", "Le premier passe, se cale derrière un becquet ou sur un corps-mort", "Il assure le second sur son ancrage, pas à la main", "On repart ensemble dès que le terrain redevient facile"], ['gssm']],
-  ["Cramponner", ["Pente douce : pied à plat, toutes les pointes du dessous dans la neige", "Pente moyenne : en travers, chevilles souples, pieds écartés", "Pente raide : un pied à plat, un pied en pointes avant, on alterne pour les mollets", "Très raide ou glace : pointes avant, talon bas, coup sec puis on ne bouge plus", "Bottes de neige sous les crampons : taper le manche du piolet dessus"], []],
-  ["Arrêter une glissade", ["Réagir dans la première seconde, après la vitesse est trop grande", "Sur le ventre, tête en haut, une main sur la tête du piolet, l'autre en bas du manche", "Panne contre l'épaule, tout le poids dessus", "Avec les crampons : pieds levés, sinon ils accrochent et te retournent", "À répéter sur une pente école sans danger, dans toutes les positions"], []],
-  ["Corps-mort dans la neige", ["Creuser une tranchée en travers de la pente, profonde comme l'avant-bras au moins", "Piolet ou ski couché dedans, sangle au milieu", "Une saignée vers le bas pour que la sangle tire à plat, pas vers le haut", "Reboucher, tasser fort, attendre un peu, puis tester avant de se pendre dessus"], []],
-];
-export const cordee = fabrique({ SRC, COR, TR, MA, man: "À répéter à deux avant de partir, jusqu'à ne plus réfléchir. Un aide-mémoire ne remplace pas une journée avec un guide.", toute: ['gssm', 'c2c'] });
+export const corde = fabrique({ SRC, TR, toute: ['gssm', 'c2c'] });

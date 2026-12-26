@@ -8,7 +8,7 @@ const H = {
   PLANS: [
     { id: 'b2', nom: '2 jours : nuit à la Fourche, sommet', vu: "Comme les sorties de 2005 à 2010 : du bivouac de la Fourche (effondré en 2022, donc nuit à trouver ailleurs) vers 0h30-3h15, sommet entre 6h45 et 10h", d: [14, 1.5], j: [['bas', 'fourche'], ['fourche', 'haut']] },
     { id: 'b1', nom: 'Une seule journée depuis l\'Aiguille du Midi', vu: "Calcul brut, sans nuit : à comparer à la sortie de mai 2026 partie des Cosmiques à 5h, entrée de ligne à 9h", d: [5], j: [['bas', 'haut']] }],
-  intro: "Calé sur les cordées publiées sur Camptocamp, pauses comprises. Le rythme règle tout d'un coup. Pas de descente calculée : on redescend par les 3 Monts jusqu'à l'Aiguille du Midi, par le Goûter ou par les Aiguilles Grises.",
+  intro: "Calé sur les cordées publiées sur Camptocamp, pauses comprises. Le rythme s'applique à toutes les durées. Descente non calculée : par les 3 Monts jusqu'à l'Aiguille du Midi, par le Goûter ou par les Aiguilles Grises.",
   departs: `<ul><li><b>De la Fourche</b> : 0h30 (2010), minuit (2008), 2h (2007 et 2008), 3h15 (2007) ; sommet de 6h45 à 10h</li><li>Éperon orienté SE : le soleil arrive vite, partir de nuit</li></ul><p class="src">Heures lues dans les sorties Camptocamp.</p>`,
   vraiesIntro: `<p>15 sorties publiées, de 1985 à 2026, dont 12 d'avril à juin. Fourche → sommet : 8 h dans trois sorties, 5 h et 3h30 dans les plus rapides.</p>`,
   VRAIES: [
@@ -20,7 +20,7 @@ const H = {
     ['Mai 2026, entrée de ligne à 9h', 1911404, 'Départ des Cosmiques 5h, itinéraire classique vers le col de la Brenva, accès à l\'entrée de la ligne vers 4500 m à 9h']],
   acces: `<h2>Accès</h2><p>Aiguille du Midi ou Helbronner (téléphérique). Le bivouac de la Fourche s'est effondré en 2022. <a href="https://www.camptocamp.org/routes/55742" target="_blank" rel="noopener">Camptocamp, éperon de la Brenva</a></p>`,
   descente: [],
-  tard: 11, tardTxt: "Les cordées arrivées au sommet après 10h ont dû aller vite : le soleil et les séracs de l'éperon se réveillent.",
+  tard: 11, tardTxt: "Les cordées arrivées au sommet après 10h ont dû aller vite : réchauffement de l'éperon et des séracs.",
   fin: []
 };
 export const { calculs, onglet } = moteur(H);

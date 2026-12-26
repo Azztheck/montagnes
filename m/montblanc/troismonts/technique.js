@@ -20,11 +20,11 @@ export const S = {
 };
 const r = (sortie, tech, main, vecu) => ({ sortie, tech, main, vecu });
 export const TECH = {
-  midi: r("Redescendre en benne : le plus simple de toute la course.", ["Mettre baudrier et crampons dans la gare avant de sortir", "Régler la corde et le matériel sur la plateforme, pas sur l'arête"], ["Crampons, piolet, casque, corde dans le sac"],
+  midi: r("Descente en benne.", ["Mettre baudrier et crampons dans la gare avant de sortir", "Régler la corde et le matériel sur la plateforme, pas sur l'arête"], ["Crampons, piolet, casque, corde dans le sac"],
     [["Le topo conseille de s'équiper au départ de l'Aiguille du Midi", 'alt'], ["Horaire d'hiver 2026-2027 : 8h10 à 16h30, du 19 décembre au 28 mars", 'cmb']]),
   arete: r("Remonter à l'Aiguille du Midi ou descendre au refuge.", ["Descendre face à la pente sur les parties raides, une main sur la main courante, piolet de l'autre côté", "Crampons chaussés, jamais de corde qui traîne sous les pieds des autres"], ["Piolet, crampons"],
     [["Une fine arête de neige, une petite demi-heure jusqu'aux Cosmiques", 'alt'], ["Dormir aux Cosmiques évite de redescendre cette arête après la première benne", 'c2c']]),
-  cosmiques: r("Rester au refuge : une cordée entière dort ici.", ["Préparer le sac et la corde la veille", "Partir avec la trace, pas devant : les cordées démarrent presque toutes à la même heure", "Boire et manger avant 1h30"], ["Frontale, casque, DVA allumé au départ"],
+  cosmiques: r("Refuge.", ["Préparer le sac et la corde la veille", "Partir avec la trace, pas devant : les cordées démarrent presque toutes à la même heure", "Boire et manger avant 1h30"], ["Frontale, casque, DVA allumé au départ"],
     [["Réveil 1h, départ vers 2h, sommet 8h45", 'o23'], ["Une seule autre cordée pour les 3 Monts en mai 2025 : départ à 2h sur la trace d'un guide", 'o25'], ["Ouvert de mi-février à fin septembre, réservation en ligne", 'cos'], ["Hors saison, l'abri Simond : une quinzaine de places", 'cos']]),
   colmidi: r("Remonter au refuge ou à l'Aiguille du Midi.", ["S'encorder ici : glacier crevassé", "Corde tendue entre vous, on marche à la même vitesse"], ["Corde en main, mousquetons accessibles"],
     [["La trace du Tacul : peu lisible la nuit, « le cheminement n'était pas évident » sans trace", 'o25']]),
@@ -32,7 +32,7 @@ export const TECH = {
     [["Des séracs au-dessus de la trace : une chute à 3 h du matin a fait huit morts en 2008", 'a08'], ["Une autre à 4100 m en août 2024 : un mort, quatre blessés", 'a24'], ["Tacul aux ponts déjà fragiles en mai 2026", 'o26'], ["Bouchon au Tacul un jour d'août 2024", 'o24']]),
   epaule: r("Redescendre le Tacul, avant que la neige ne ramollisse.", ["Boire et manger ici : plus de facilité au col du Maudit", "Ne pas rester assis dans la zone des séracs"], ["Doudoune dans le sac, moufles"],
     [["Épaule du Tacul vers 4100 m, pas 4028 m", 'c2c'], ["Du col du Midi à l'épaule, 1h30 à 2h", 'o04'], ["Les gourdes et barres gèlent à cette altitude : mettre l'eau au chaud", 'o25']]),
-  seracs: r("Revenir sur ses pas, en croisant les cordées qui montent.", ["Ne pas s'arrêter, ne pas laisser un sérac au-dessus des pauses", "Une seule cordée à la fois dans les passages étroits"], ["Rien à sortir : tout est à portée"],
+  seracs: r("Revenir sur ses pas, en croisant les cordées qui montent.", ["Ne pas s'arrêter, ne pas laisser un sérac au-dessus des pauses", "Une seule cordée à la fois dans les passages étroits"], ["Matériel déjà accessible, aucun arrêt"],
     [["Traverser en direction de l'ouest sous une barre de séracs", 'c2c'], ["Coulée de 2008 : huit morts du Tacul, vers 3 h", 'a08']]),
   maudit: r("Redescendre avant la rimaye, ou installer un rappel sur les relais.", ["Rimaye : un seul passe, l'autre assure depuis un point fixe", "Relais sur sangles dans les rochers au milieu de la pente (80 m à 50°)", "Piolet ou deux piolets selon la glace, jamais de désescalade sans point"], ["Deux piolets si glace, sangles, vis à glace"],
     [["80 m à 50°, rimaye, parfois un sérac : le passage le plus délicat", 'c2c'], ["Corde fixe dans un dièdre de glace de 3 à 4 m dans la rimaye en mai 2025", 'o25'], ["Presque 1 h d'attente à la descente du col du Maudit, cordées en rappel", 'o04'], ["12 juillet 2012 : neuf morts dans une coulée sur le Maudit", 'a12'], ["16 août 2016 : trois morts, chute de séracs au col du Maudit", 'a16']]),
@@ -40,7 +40,7 @@ export const TECH = {
     [["Col de la Brenva à 4303 m, 30 minutes depuis le col du Maudit", 'c2c']]),
   mur: r("Revenir au col de la Brenva puis au col du Maudit.", ["Corde courte sur les pentes, relais si c'est de la glace", "Piolet dans la main côté pente, deux pointes avant de bouger", "Avancer à son rythme, souffler par la bouche"], ["Piolet, crampons"],
     [["Peu raide au début, beaucoup plus sur la fin : un petit 40° sur 100 m", 'c2c'], ["Parfois à ski, souvent en glace", 'c2c'], ["Sommet vers 17h30 pour une cordée à la journée sans acclimatation, mal de tête et micro-sieste", 'o20']]),
-  calotte: r("Redescendre avec la même cordée, doucement.", ["Vent : pas de pause, marcher à son pas", "Garder de la corde entre vous, la crête n'est pas large"], ["Doudoune, lunettes, cagoule"],
+  calotte: r("Même itinéraire, cordée au complet.", ["Vent : pas de pause, marcher à son pas", "Garder de la corde entre vous, la crête n'est pas large"], ["Doudoune, lunettes, cagoule"],
     [["Les 350 derniers mètres ne sont pas à sous-estimer à cause de l'altitude", 'c2c'], ["Les 150 derniers mètres, et surtout les 30 derniers, sont très durs sans acclimatation", 'o20']]),
   sommet: r("Redescendre tout de suite par le même chemin.", ["Boire, manger, remettre la doudoune avant de repartir", "Choisir la descente avant de monter : même chemin, Bosses et Goûter, ou Grands Mulets en début de saison"], ["Doudoune, lunettes"],
     [["Retour à l'Aiguille du Midi : 5 à 6 h", 'c2c'], ["Sommet 8h45, Goûter 12h15, Nid d'Aigle le même soir", 'o23'], ["Sommet à 9h, retour au refuge vers 14h", 'o07']])

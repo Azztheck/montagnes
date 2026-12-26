@@ -8,10 +8,6 @@ const SRC = {
   c2cn: ["Camptocamp, par l'arête N du Dôme", 'https://www.camptocamp.org/routes/46950'],
   a21: ["Sortie du 24/04/2021, arête N et chute en crevasse", 'https://www.camptocamp.org/outings/1308126']
 };
-const COR = {
-  sac: ['Corde dans le sac', 'Pas encordés'], glacier: ['Corde de glacier', 'Environ 18 m entre vous, un nœud tous les 2 m'],
-  fil: ['Corde courte', '3 à 4 m entre vous dans la neige, sans mou'], double: ['Glacier, puis corde tendue en glace', '18 m sur le glacier, corde tendue entre broches dès que la glace arrive']
-};
 const O = 'Oui', Q = 'Possible', N = 'Non';
 // par tronçon : c encordement, pq pourquoi, cr crampons, pi piolet, d dangers [crevasses, pierres, corniches, plaques], m manœuvres, b descente, x si ça tourne mal, s sources
 const TR = {
@@ -28,10 +24,4 @@ const TR = {
   vallot: { c: 'fil', pq: "Abri puis arête étroite : on raccourcit la corde avant les Bosses.", cr: 'Oui', pi: 'En main', d: [N, N, Q, N], m: ["Laisser les skis à Vallot si on monte en crampons", "Raccourcir la corde à 3 ou 4 m", "Piolet côté pente"], b: "Corde courte, le plus solide derrière", x: "Vent fort : rester à l'abri et attendre ou redescendre", s: ['gssm', 'c2c'] },
   bosses: { c: 'fil', pq: "Arête effilée : une chute des deux côtés, la corde courte retient un faux pas immédiat.", cr: 'Oui', pi: 'En main côté pente', d: [N, N, Q, N], m: ["Corde courte, 3 à 4 m, toutes les pointes dans la neige", "Côté sud abrité, côté nord en plein vent", "Glace au niveau des piquets : rappel ou désescalade assurée"], b: "À la descente, deux rappels de 15 m sur piquets ont été faits en mars 2026", x: "Rafales qui déséquilibrent : se mettre côté abrité, ou redescendre", s: ['gssm', 'c2c'] }
 };
-const MA = [
-  ["Corde de glacier à deux", ["Environ 18 m entre vous, nœuds toutes les 2 m", "Corde tendue sans mou, jamais serrée", "Skis sur le sac ou à la main sur les ponts douteux"], ['p2']],
-  ["Mouflage dans une crevasse", ["Ancrer la corde sur un corps-mort ou avec le sac et les skis en T", "Descendre parler à la victime, la sécuriser", "Mouflage simple avec poulie et bloqueur, ou avec des nœuds"], ['pn']],
-  ["Corde tendue en glace", ["Broche entre vous deux à chaque raidissement", "Corde fixe en place : un seul à la fois, avec un nœud ou un autobloquant", "Le second retire les broches en passant"], ['gssm']],
-  ["Corde courte sur l'arête", ["3 à 4 m entre vous, corde tendue dans la main du haut", "Le plus solide au-dessus : derrière à la descente, devant à la montée", "Dès qu'il faut les deux mains, changer de technique"], ['gssm']]
-];
-export const cordee = fabrique({ SRC, COR, TR, MA, man: "À répéter à deux avant de partir, jusqu'à ne plus réfléchir : mouflage, ancrage, passage d'un pont de neige. Nos notes de danger sont une évaluation, à faire valider par un guide. Un aide-mémoire ne remplace pas une journée avec un guide.", toute: ['p2', 'c2c'] });
+export const corde = fabrique({ SRC, TR, toute: ['gssm', 'c2c'] });

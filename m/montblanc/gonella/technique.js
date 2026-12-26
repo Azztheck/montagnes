@@ -22,7 +22,7 @@ export const S = {
 };
 const r = (sortie, tech, main, vecu) => ({ sortie, tech, main, vecu });
 export const TECH = {
-  combal: r("Le parking du Val Veny.", ["Partir tôt, avec de quoi boire : pas d'eau avant le lac de Combal", "Choisir le sentier du bas (bivouac Rainetto) si la moraine est effondrée ou si on n'est pas à l'aise", "Corde sortie à la jonction avec le glacier si le pas de terre raide inquiète"], ["Chaussures de montagne, corde courte dans le sac, sac léger la veille : on dort au refuge"],
+  combal: r("Le parking du Val Veny.", ["Partir tôt, avec de quoi boire : pas d'eau avant le lac de Combal", "Choisir le sentier du bas (bivouac Rainetto) si la moraine est effondrée ou si on n'est pas à l'aise", "Corde sortie à la jonction avec le glacier si le pas de terre raide inquiète"], ["Chaussures de montagne, corde courte dans le sac, sac léger"],
     [["Route fermée à la circulation depuis 1992, 3 km à pied jusqu'au lac de Combal", 'hut'], ["Parking à Gabba et non plus à La Visaille, d'après une sortie de 2022", 'o22c'], ["Deux sentiers : arête effilée de la moraine, ou contournement plus long et plus facile", 'hut'], ["Un pas de 4 m « un peu expo » pour prendre pied sur le glacier, corde sortie", 'o20c']]),
   miage: r("La moraine, puis le Val Veny.", ["Suivre les marques jaunes et les cairns au milieu du glacier", "Retour : rester attentif jusqu'au bout, la fatigue fait manquer les crevasses", "Encordement dès que les crevasses se voient (zone avant 2650 m)"], ["Chaussures légères possibles sur les blocs", "Corde courte"],
     [["5 km à remonter sur un glacier couvert de pierres, balisage jaune", 'hut'], ["Juin 2023 : mort en crevasse, non encordé, au retour de Gonella", 'lap'], ["La descente du glacier du Miage « pénible » : pas de trace, éboulis", 'o22b']]),
@@ -39,7 +39,7 @@ export const TECH = {
   arete: r("Le Piton des Italiens.", ["Corde tendue, 2 ou 3 m du bord", "Sur les passages rocheux faciles, garder les crampons si la neige est dure"], ["Corde, un piolet"],
     [["Arête neigeuse confortable avec quelques passages rocheux très faciles, jusqu'au Dôme du Goûter", 'c2c']]),
   dome: r("Revenir vers le Piton, ou descendre au Goûter côté français.", ["Prendre des points GPS : zone sans relief", "Garder l'allure et boire"], ["GPS chargé", "Doudoune dans le sac"],
-    [["On passe presque au sommet du Dôme et on oblique vers le col du même nom", 'c2c']]),
+    [["Passage près du sommet du Dôme, puis oblique vers le col du même nom", 'c2c']]),
   vallot: r("L'abri Vallot, à utiliser en secours seulement.", ["Faire le point : heure, vent, forme de chacun", "Manger, boire, vérifier doigts et orteils"], ["Doudoune, couverture de survie"],
     [["Vallot à 5h45 en juillet 2022, 45 minutes de pause", 'o22b'], ["Une trentaine de personnes dans l'abri en juillet 2023, attente du jour", 'o23b']]),
   bosses: r("Vallot, ou vers le refuge du Goûter à la descente.", ["Corde tendue, piolet côté pente", "Croisements : laisser la place à ceux qui montent côté pente", "Respirer lentement"], ["Piolet, crampons, gants chauds"],

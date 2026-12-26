@@ -1,8 +1,8 @@
 import { onglet as horaire } from 'v/horaire';
 import { onglet as meteo } from 'm/meteo';
-import topo from './ui/topo.js?v=25';
+import topo from './ui/topo.js?v=27';
 import { refuges } from 'm/refuges';
-import { onglet as ficheTopo, topoDe, mesure } from 'fiche_topo';
+import { corrige } from 'detail';
 import { autres } from 'histo';
 import * as THREE from 'three';
 import { Nav } from './nav.js';
@@ -12,7 +12,7 @@ import { PASSAGES, MATOS } from 'v/passages';
 import { TECH, S as SRCT } from 'v/technique';
 import { ZONES, SRC } from 'v/accidents';
 import { CONF } from 'v/conf';
-const P360 = P3.P360; const MB = window.MB, VB = window.VB, MD = window.MD;
+corrige(PASSAGES); const P360 = P3.P360; const MB = window.MB, VB = window.VB, MD = window.MD;
 const $ = q => document.querySelector(q), $$ = q => [...document.querySelectorAll(q)];
 const [T, V] = await Promise.all([MD + 'tuiles.json?v=12', VB + 'voie.json?v=12'].map(f => fetch(f).then(r => r.json())));
 if (V.saisons) Object.assign(V, V.saisons[window.SAISON] || Object.values(V.saisons)[0]);
@@ -235,7 +235,7 @@ function majEtiq() {
   const [w, h] = dims(), pris = [], ordre = PASSAGES.map((p, i) => [p.pos.distanceTo(cam.position) - (i === courant ? 1e6 : 0), i]).sort((a, b) => a[0] - b[0]);
   badges.forEach(([e, p]) => { v.copy(p); v.project(cam); const x = (v.x + 1) / 2 * w + 78, y = (1 - v.y) / 2 * h, ok = accid.value && v.z < 1 && x > 20 && x < w - 20 && y > 60 && y < h - MISE.marge && !pris.some(q => Math.abs(q[0] - x) < 90 && Math.abs(q[1] - y) < 26); if (ok) { pris.push([x, y]); e.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`; } e.style.display = ok ? '' : 'none'; });
   const hautOn = enHaut(), B = S / 2 - 20;
-  for (const [, i] of ordre) { const p = PASSAGES[i], e = etiq[i]; v.copy(p.pos); v.y += 12; const d = v.distanceTo(cam.position); let ok = noms && !marche && d > 30 && !(hautOn && Math.abs(i - courant) > 1);
+  for (const [, i] of ordre) { const p = PASSAGES[i], e = etiq[i]; v.copy(p.pos); v.y += 12; const d = v.distanceTo(cam.position); let ok = noms && !MISE.accueil && !marche && d > 30 && !(hautOn && Math.abs(i - courant) > 1);
     if (ok) for (let k = 1; k < 24; k++) { const t = k / 24, x = cam.position.x + (v.x - cam.position.x) * t, z = cam.position.z + (v.z - cam.position.z) * t, y = cam.position.y + (v.y - cam.position.y) * t; if (sol(x, z) > y + 6 + d * .004) { ok = false; break; } }
     if (ok) { v.project(cam); const x = (v.x + 1) / 2 * w, y = (1 - v.y) / 2 * h - 26; const bo = hautOn ? p.nom.length * 4 + 14 : 20; ok = v.z < 1 && x > bo && x < w - bo && y > (hautOn ? 62 : 40) && y < h - MISE.marge && !pris.some(q => Math.abs(q[0] - x) < 130 && Math.abs(q[1] - y) < 26); if (ok) { pris.push([x, y]); e.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`; } }
     e.style.display = ok ? '' : 'none'; }
@@ -247,13 +247,18 @@ function majEtiq() {
 // MISE : prise pour les interfaces de ui/ (rect = place de la 3D, trame = appelée quand quelque chose change)
 // vitesse de lecture : vidéo 360, et avance automatique sans vidéo
 let VT = 1; const vitesse = v => { if (v) { VT = v; vtMet(); redessine(); } return VT; }, vtMax = () => VL || !duo ? 4 : 2; // YouTube s'arrête à 2
-const MISE = { rect: null, dy: 0, marge: 90, trame: null };
+const MISE = { rect: null, dx: 0, dy: 0, accueil: false, boite: null, marge: 90, trame: null };
 let vol = null, courant = -1, posS = 0, duo = false; const touches = new Set();
 const dims = () => MISE.rect ? MISE.rect(duo).slice(2) : duo ? petit ? [innerWidth, Math.round(innerHeight * .42)] : [Math.round(innerWidth / 2), innerHeight] : [innerWidth, innerHeight];
 function poseVue(p) { const [az, d, h] = p.vue, a = az * Math.PI / 180, e = h * Math.PI / 180; const q = p.pos.clone().add(new THREE.Vector3(Math.sin(a) * Math.cos(e), Math.sin(e), -Math.cos(a) * Math.cos(e)).multiplyScalar(d)); return q; }
 function voler(q, c, t = 2200) { if (matchMedia('(prefers-reduced-motion:reduce)').matches) t = 1; vol = { a: cam.position.clone(), b: q, ca: ctl.target.clone(), cb: c.clone(), t0: performance.now(), t, arc: Math.min(1200, cam.position.distanceTo(q) * .16) }; redessine(); }
-function aller(i) { povOff(); arretMarche(); courant = i; const p = PASSAGES[i]; posS = p.s; voler(poseVue(p), p.pos); onglet('passage'); $$('#liste button').forEach((b, k) => { b.classList.toggle('on', k === i); if (k === i) b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }); majInfo(); }
-function ensemble() { povOff(); arretMarche(); courant = -1; voler(new THREE.Vector3(-7200, 6100, -5600), new THREE.Vector3(1300, 2900, 1000)); $$('#liste button').forEach(b => b.classList.remove('on')); fiche(); }
+function aller(i) { povOff(); arretMarche(); courant = i; const p = PASSAGES[i]; posS = p.s; voler(poseVue(p), p.pos); $$('#liste button').forEach((b, k) => { b.classList.toggle('on', k === i); if (k === i) b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }); majInfo(); }
+// CONF.vue = [azimut d'où l'on regarde, hauteur en degrés, premier passage montré] (scripts/vue_accueil.py)
+function cadrage(vue = CONF.vue || [300, 22, 0]) { const [az, el, de] = vue, [w, h] = dims(), [bx, by, bw, bh] = MISE.boite?.() || [40, 40, w - 80, h - 80], a = az * Math.PI / 180, e = el * Math.PI / 180, n = new THREE.Vector3(Math.sin(a) * Math.cos(e), Math.sin(e), -Math.cos(a) * Math.cos(e)), P = PASSAGES.slice(de).map(p => p.pos), c = P.reduce((s, p) => s.add(p), new THREE.Vector3()).divideScalar(P.length), k = new THREE.PerspectiveCamera(48, w / h, 1, 1e5), x = new THREE.Vector3(), y = new THREE.Vector3(), z = new THREE.Vector3(); let D = 4000;
+  for (let i = 0; i < 70; i++) { k.position.copy(c).addScaledVector(n, D); k.lookAt(c); k.updateMatrixWorld(); const q = P.map(p => { const t = p.clone().project(k); return [(t.x + 1) / 2 * w, (1 - t.y) / 2 * h, t.z]; }); if (q.some(t => t[2] > 1)) { D *= 1.4; continue; }
+    const X = q.map(t => t[0]), Y = q.map(t => t[1]), x0 = Math.min(...X), x1 = Math.max(...X), y0 = Math.min(...Y), y1 = Math.max(...Y), m = 1.1 * D * Math.tan(24 * Math.PI / 180) / h; k.matrixWorld.extractBasis(x, y, z); c.addScaledVector(x, ((x0 + x1) / 2 - bx - bw / 2) * m).addScaledVector(y, -((y0 + y1) / 2 - by - bh / 2) * m); D *= clamp(Math.max((x1 - x0) / bw, (y1 - y0) / bh), .6, 1.6) ** .6; }
+  const q = c.clone().addScaledVector(n, D), bas = sol(q.x, q.z) + 60; if (q.y < bas && el < 50) return cadrage([az, el + 3, de]); q.y = Math.max(q.y, bas); return [q, c]; } // caméra dans le relief : on monte
+function ensemble() { povOff(); arretMarche(); courant = -1; posS = 0; MISE.accueil = true; const [q, c] = cadrage(); voler(q, c); $$('#liste button').forEach(b => b.classList.remove('on')); majInfo(); }
 // ---------- POV : yeux à 1,75 m du sol ----------
 // ---------- pendant la vidéo : la 3D vue d'en haut, comme un drone qui suit ----------
 let haut = null; try { if (localStorage.getItem('vueHaut') === '1') haut = {}; } catch { }
@@ -329,56 +334,43 @@ function profil() {
 }
 const penteMoy = s => { const a = surVoie(Math.max(0, s - 25)), b = surVoie(Math.min(LON, s + 25)); return Math.atan2(Math.abs(b.y - a.y), Math.hypot(b.x - a.x, b.z - a.z)) * 57.3; };
 function majInfo() { const p = surVoie(posS); $('#info').textContent = `${Math.round(p.y)} m, pente ${Math.round(V.pts[Math.min(PTS.length - 1, Math.round(posS / V.pas))][3])}°`; $('#pnom').textContent = courant < 0 ? CONF.court : PASSAGES[courant].nom; profil(); redessine(); MISE.trame?.();
-  if (marche) { let i = -1; PASSAGES.forEach((q, k) => { if (q.s <= posS + 60) i = k; }); if (i !== courant) { courant = i; onglet('passage'); $$('#liste button').forEach((b, k) => b.classList.toggle('on', k === i)); } } }
+  if (marche) { let i = -1; PASSAGES.forEach((q, k) => { if (q.s <= posS + 60) i = k; }); if (i !== courant) { courant = i; $$('#liste button').forEach((b, k) => b.classList.toggle('on', k === i)); } } }
 let tire = false; const glisse = e => { const r = cp.getBoundingClientRect(); sauter(clamp((e.clientX - r.left - 8) / (r.width - 16), 0, 1) * LON); }, sauter = x => { posS = clamp(x, 0, LON); vol = null; if (!pov) { courant = -1; PASSAGES.forEach((q, k) => { if (q.s <= posS + 60) courant = k; }); } if (pov) { prends(); povPose(posS); } else if (!marche) { const p = surVoie(posS), d = cam.position.clone().sub(ctl.target); if (d.length() > 1500) d.setLength(700); ctl.target.copy(p); cam.position.copy(p).add(d); } majInfo(); };
 cp.addEventListener('pointerdown', e => { tire = true; cp.setPointerCapture(e.pointerId); glisse(e); }); cp.addEventListener('pointermove', e => tire && glisse(e)); cp.addEventListener('pointerup', () => tire = false);
 
 // ---------- panneaux ----------
 const mem = (k, d) => { try { return JSON.parse(localStorage.getItem('mb-' + k)) ?? d; } catch { return d; } }, garde = (k, x) => localStorage.setItem('mb-' + k, JSON.stringify(x));
-const esc = t => t.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`); let ong = 'passage';
-function onglet(o) { ong = o; $$('#onglets [data-o]').forEach(b => b.setAttribute('aria-pressed', b.dataset.o === o)); const l = document.body.classList, g = o === 'meteo'; if (l.contains('large') !== g) { l.toggle('large', g); taille(); } fiche(); }
+const esc = t => t.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`); let ong = 'meteo';
+function onglet(o) { ong = o; $$('#onglets [data-o]').forEach(b => b.setAttribute('aria-pressed', b.dataset.o === o)); document.body.classList.toggle('large', o === 'meteo'); fiche(); }
 const duree = h => `${h | 0}h${String(Math.round((h % 1) * 60) % 60).padStart(2, '0')}`;
 const STAT_JANVIER = CONF.stat;
 function temps(a, b, rythme) { let t = 0; const pas = 50, sens = a < b ? 1 : -1; for (let s = a; sens * (b - s) > 0; s += pas * sens) { const p = surVoie(s), q = surVoie(s + pas * sens), dz = q.y - p.y; t += (pas / 1000 + Math.abs(dz) / 100) / (rythme * (dz < 0 ? 1.7 : 1) * (p.y > 3800 ? .9 : 1) * (s > 8890 && s < 9640 ? .7 : 1)); } return t; }
 const li = l => `<ul>${l.map(x => `<li>${x}</li>`).join('')}</ul>`;
 const blocAcc = id => ZONES.filter(z => z.id === id).map(z => `<h2>Accidents ici : ${z.titre}</h2><ul>${z.txt.map(x => `<li>${x}</li>`).join('')}</ul><p class="src">${z.src.map(k => `<a href="${SRC[k][1]}" target="_blank" rel="noopener">${SRC[k][0]}</a>`).join(', ')}${z.n ? '. Étés seulement' : ''}</p>`).join('');
 function plie() { $$('#corps > h2').forEach(t => { const d = document.createElement('details'), m = document.createElement('summary'); m.textContent = t.textContent; d.append(m); let n = t.nextSibling; t.before(d); t.remove(); while (n && n.nodeName !== 'H2') { const x = n.nextSibling; d.append(n); n = x; } }); }
-function fiche() { remplit(); if (ong === 'infos' || ong === 'passage' && courant >= 0) plie(); }
-const allerA = i => { povOff(); arretMarche(); courant = i; posS = PASSAGES[i].s; voler(poseVue(PASSAGES[i]), PASSAGES[i].pos); majInfo(); };
-if (!topoDe()) $('#onglets [data-o=topo]').hidden = true;
+function fiche() { if (!document.body.classList.contains('det')) return; remplit(); if (ong === 'infos') plie(); }
+const allerA = i => { if (duo || pov) va(i); else aller(i); };
 function remplit() {
   const c = $('#corps'); c.scrollTop = 0;
-  if (ong === 'passage') {
-    if (courant < 0) { const dp = PTS.reduce((a, p, i) => i > 9 && i % 10 === 0 ? a + Math.max(0, p.y - PTS[i - 10].y) : a, 0), dt = topoDe() ? mesure(PTS, V.pas, 0, LON).up : dp;
-      c.innerHTML = CONF.accueil(LON, dt) + `<h2>Se déplacer</h2><ul><li>Molette : avancer vers ce que tu vises, vite de loin, doucement à moins de 15 m</li><li>Double clic : voler jusqu'à cet endroit</li><li>ZQSD ou flèches : voler, E monte, A descend, Maj accélère</li><li>Clic gauche : tourner autour du point attrapé</li><li>Clic droit : se déplacer sans tourner</li><li><b>Marcher dedans</b> : à hauteur d'yeux, avec ZQSD ou le clic droit</li><li><b>Vidéo 360</b> : la 3D et la vraie vidéo côte à côte, elles tournent ensemble</li><li><b>Réglages</b> : soleil, neige, pentes, accidents</li></ul><p class="src" style="margin-top:14px">La neige est simulée selon la pente. Le relief a été mesuré par avion, il ne montre ni la neige, ni les crevasses, ni les corniches du jour.</p>`; return; }
-    const p = PASSAGES[courant], e = V.ensoleille[Math.min(V.ensoleille.length - 1, Math.round(p.s / 100))].filter(h => h <= CONF.fin), vids = mem('videos', {})[p.id] || []; let mx = 0; const a = Math.max(0, p.s - 200) / V.pas | 0; for (let i = a; i < Math.min(PTS.length, a + 80); i++) mx = Math.max(mx, V.pts[i][3]);
-    c.innerHTML = `<h1>${p.nom}</h1><p>${p.texte}</p><div class="faits"><div><b>${Math.round(p.pos.y)} m</b><span>altitude</span></div><div><b>${mx}°</b><span>pente max du terrain à 200 m près</span></div><div><b>${e.length ? hm(e[0] * 60) : 'jamais'}</b><span>arrivée du soleil ${CONF.date}, à 30 min près</span></div><div><b>${e.length ? hm(e[e.length - 1] * 60) : '–'}</b><span>dernier soleil</span></div></div>
-    ${p.stop ? `<div class="stop"><b>Demi-tour si</b><br>${p.stop}<br><b style="display:inline-block;margin-top:6px">Où se replier</b><br>${TECH[p.id].sortie}</div>` : `<div class="stop"><b>Où se replier</b><br>${TECH[p.id].sortie}</div>`}
-    ${VIDEOS[p.id] ? `<button class="act" id="voirv">Vidéo 360 à côté de la 3D</button>` : ''}<h2>Risques ${window.SAISON === 'ete' && p.ete ? 'en été' : window.SAISON === 'printemps' ? 'au printemps' : 'en hiver'}</h2>${li(window.SAISON === 'ete' && p.ete ? p.ete : p.hiver)}<h2>Techniques</h2>${li(TECH[p.id].tech)}<h2>À avoir sous la main</h2>${li(TECH[p.id].main)}
-    ${blocAcc(p.id)}<h2>Vécu et infos sourcées</h2><ul>${TECH[p.id].vecu.map(([x, k]) => `<li>${x} <a class="src" href="${SRCT[k][1]}" target="_blank" rel="noopener">${SRCT[k][0]}</a></li>`).join('')}</ul>
-    <h2>Vos vidéos ici</h2><div id="vids">${vids.map((x, i) => `<div class="vid"><a href="${esc(x)}" target="_blank" rel="noopener">${esc(x.replace(/^https?:\/\/(www\.)?/, ''))}</a><button data-i="${i}" aria-label="Retirer">✕</button></div>`).join('')}</div><input class="champ" id="lien" placeholder="Colle un lien YouTube (avec &t=…)" aria-label="Lien vidéo"><button class="act" id="ajv">Ajouter</button>`;
-    const sauve = l => { const m = mem('videos', {}); m[p.id] = l; garde('videos', m); const y = c.scrollTop; fiche(); $('#vids').parentNode.open = true; c.scrollTop = y; };
-    const aj = () => { const u = $('#lien').value.trim(); if (/^https?:\/\//.test(u)) sauve([...vids, u]); else $('#lien').placeholder = 'Il faut un lien qui commence par https://'; };
-    if ($('#voirv')) $('#voirv').onclick = () => duoOn(p.id); $('#ajv').onclick = aj; $('#lien').onkeydown = e => e.key === 'Enter' && aj(); $$('#vids button').forEach(b => b.onclick = () => sauve(vids.filter((_, i) => i !== +b.dataset.i)));
-  } else if (ong === 'planning') horaire(c, { P: PASSAGES, LON, relief: temps, mem, garde });
-  else if (ong === 'topo' && topoDe()) ficheTopo(c, { P: PASSAGES, PTS, pas: V.pas, va: allerA });
+  if (ong === 'planning') horaire(c, { P: PASSAGES, LON, relief: temps, mem, garde });
+  else if (ong === 'corde') MISE.corde(c);
   else if (ong === 'meteo') { c.innerHTML = '<button class="act versh">Comparer aux autres années</button><div></div><section id="histo"></section>'; c.firstChild.onclick = () => $('#histo').scrollIntoView({ behavior: 'smooth' }); autres(c.lastChild); meteo(c.children[1], { STAT: STAT_JANVIER, P: PASSAGES, PTS, pas: V.pas, va: allerA }); }
   else if (ong === 'matos') {
     const m = mem('matos', {}), tot = Object.values(MATOS).flat().length, nb = () => Object.values(m).filter(Boolean).length;
-    c.innerHTML = `<h1>Matos</h1><p id="nb"></p>` + Object.entries(MATOS).map(([g, l]) => `<h2>${g}</h2>` + l.map(x => `<label class="ch"><input type="checkbox" data-x="${esc(x)}" ${m[x] ? 'checked' : ''}>${x}</label>`).join('')).join('');
-    const maj = () => $('#nb').textContent = `${nb()} sur ${tot} prêts`; maj(); c.querySelectorAll('input').forEach(i => i.onchange = () => { m[i.dataset.x] = i.checked; garde('matos', m); maj(); });
+    c.innerHTML = `<h1>Matériel</h1><p id="nb"></p>` + Object.entries(MATOS).map(([g, l]) => `<h2>${g}</h2>` + l.map(x => `<label class="ch"><input type="checkbox" data-x="${esc(x)}" ${m[x] ? 'checked' : ''}>${x}</label>`).join('')).join('');
+    const maj = () => $('#nb').textContent = `${nb()} sur ${tot} dans le sac`; maj(); c.querySelectorAll('input').forEach(i => i.onchange = () => { m[i.dataset.x] = i.checked; garde('matos', m); maj(); });
   } else c.innerHTML = CONF.infos;
 }
 $('#liste').innerHTML = PASSAGES.map(p => `<button><i class="pt d${p.danger}"></i><span>${p.nom}</span><small>${Math.round(p.pos.y)} m</small></button>`).join('') + '<button id="tout"><i class="pt" style="visibility:hidden"></i>Toute la montagne</button>';
 $$('#liste button').forEach((b, i) => b.onclick = () => { ouvre(0, '#liste', false); i < PASSAGES.length ? va(i) : ensemble(); });
 $$('#onglets [data-o]').forEach(b => b.onclick = () => onglet(b.dataset.o));
 const ouvre = (b, q, o = $(q).hidden) => { ['#liste', '#reglages'].forEach(k => $(k).hidden = k !== q || !o); $('#nom').setAttribute('aria-expanded', !$('#liste').hidden); $('#breg').setAttribute('aria-expanded', !$('#reglages').hidden); };
-const details = o => { document.body.classList.toggle('det', o); $('#bdet').setAttribute('aria-pressed', o); taille(); };
+const details = o => { document.body.classList.toggle('det', o); $('#bdet').setAttribute('aria-pressed', o); if (o) fiche(); redessine(); };
 $('#nom').onclick = () => ouvre(0, '#liste'); $('#breg').onclick = () => ouvre(0, '#reglages'); $('#ferme').onclick = () => details(false);
-$('#bdet').onclick = () => { duoOff(); details(!document.body.classList.contains('det')); };
+$('#bdet').onclick = () => { details(!document.body.classList.contains('det')); };
 ren.domElement.addEventListener('pointerdown', () => ouvre(0, '#liste', false));
 // en POV ou en vidéo on reste dedans, sinon on vole vers le passage
-function va(i) { i = clamp(i, 0, PASSAGES.length - 1); main = 0; libre = false; if (pov) { arretAuto(); povPose(PASSAGES[i].s); courant = i; videoSuit(); majInfo(); fiche(); } else aller(i); }
+function va(i) { i = clamp(i, 0, PASSAGES.length - 1); main = 0; libre = false; if (pov) { arretAuto(); povPose(PASSAGES[i].s); courant = i; videoSuit(); majInfo(); } else aller(i); }
 const ici = () => duo && clip ? PASSAGES.findIndex(p => p.id === clip.pass) : courant; $('#prec').onclick = () => va(ici() - 1); $('#suiv').onclick = () => va(ici() + 1);
 $('#chiver').onchange = e => { U.hiver.value = +e.target.checked; redessine(); };
 $('#bpente').onchange = e => { U.pentes.value = +e.target.checked; $('#leg').style.display = e.target.checked ? 'flex' : 'none'; redessine(); };
@@ -389,7 +381,7 @@ $('#hh').oninput = e => soleil(+e.target.value);
 // ---------- boucle : on ne dessine que si quelque chose bouge ----------
 const taille = () => { const [w, h] = dims(); if (duo) cam.fov = enHaut() ? 48 : FOVV(); const pres = pov && !enHaut(); finesse = petit ? 1.3 : pres ? 3.6 : 2.3; if (pov) lift.value = pres ? -.75 : 0; ren.setPixelRatio(nettete(pres)); ren.setSize(w, h, false); Object.assign(ren.domElement.style, { width: w + 'px', height: h + 'px' }); if (MISE.rect) { const [x, y] = MISE.rect(duo); Object.assign(ren.domElement.style, { left: x + 'px', top: y + 'px' }); $('#etiq').style.transform = `translate(${x}px,${y}px)`; } cam.aspect = w / h;
   // décale le centre optique vers la zone libre entre les panneaux
-  if (MISE.rect) cam.setViewOffset(w, h, 0, MISE.dy, w, h); else if (pov) cam.setViewOffset(w, h, 0, duo && petit ? 0 : 40, w, h); else if (petit) cam.setViewOffset(w, h, 0, document.body.classList.contains('det') ? h * .28 : 50, w, h); else cam.setViewOffset(w, h, document.body.classList.contains('det') ? 175 : 0, 38, w, h);
+  if (MISE.rect) cam.setViewOffset(w, h, MISE.dx, MISE.dy, w, h); else if (pov) cam.setViewOffset(w, h, 0, duo && petit ? 0 : 40, w, h); else if (petit) cam.setViewOffset(w, h, 0, document.body.classList.contains('det') ? h * .28 : 50, w, h); else cam.setViewOffset(w, h, document.body.classList.contains('det') ? 175 : 0, 38, w, h);
   cam.updateProjectionMatrix(); ecran.value.set(w, h); if (duo) agrandi(); profil(); redessine(); }; addEventListener('resize', taille);
 ctl.surDouble = p => { const d = cam.position.clone().sub(p), l = d.length(); if (l < 4) return; d.setLength(Math.min(l * .5, Math.max(25, l * .06))); const q = p.clone().add(d); q.y = Math.max(q.y, sol(q.x, q.z) + 4); voler(q, p, 1400); };
 
@@ -426,7 +418,7 @@ function lance(id, t) { if (yt.id === id && yt.vu) { ytSaute(t); ytDit('playVide
   vlStop(); vloc(id).then(u => { if (yt.id !== id) return; if (u) { vlMonte(u, t); return; }
   $('#vcadre').innerHTML = `<iframe title="Vidéo 360" src="https://www.youtube-nocookie.com/embed/${id}?start=${t | 0}&autoplay=1&mute=1&controls=0&disablekb=1&fs=0&iv_load_policy=3&rel=0&playsinline=1&hl=fr&enablejsapi=1&origin=${encodeURIComponent(location.origin)}" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
   // rien ne démarre au bout de 8 s : réseau coupé, ou YouTube demande une vérification
-  const o = yt; setTimeout(() => { if (yt === o && yt.etat === -1 && duo) $('#vcadre').insertAdjacentHTML('beforeend', `<div id="vbloc"><b>La vidéo ne démarre pas</b><p>YouTube demande peut-être de vérifier que tu n'es pas un robot, ou internet est coupé.</p><a href="https://www.youtube.com/watch?v=${id}&t=${t | 0}s" target="_blank" rel="noopener">Ouvrir sur YouTube</a></div>`), ['pointerdown', 'pointerup', 'click'].forEach(n => $('#vbloc').addEventListener(n, e => e.stopPropagation())); }, 8000); }); }
+  const o = yt; setTimeout(() => { if (yt === o && yt.etat === -1 && duo) $('#vcadre').insertAdjacentHTML('beforeend', `<div id="vbloc"><b>La vidéo ne démarre pas</b><p>YouTube demande peut-être une vérification, ou la connexion est coupée.</p><a href="https://www.youtube.com/watch?v=${id}&t=${t | 0}s" target="_blank" rel="noopener">Ouvrir sur YouTube</a></div>`), ['pointerdown', 'pointerup', 'click'].forEach(n => $('#vbloc').addEventListener(n, e => e.stopPropagation())); }, 8000); }); }
 function ytSaute(t) { yt.t = t; yt.ts = performance.now(); yt.saut = yt.ts + 500; yt.k = -1; ytDit('seekTo', t, true); }
 // ---------- vidéos 360 : la caméra de la vidéo tourne avec la POV (dans le lecteur YouTube, glisser à la souris ne tourne rien : ça met en pause) ----------
 const vise = { a: null, t: 0 }, RAD = Math.PI / 180, court = a => Math.atan2(Math.sin(a), Math.cos(a));
@@ -485,13 +477,13 @@ function boucle(t) {
   const dh = cone.visible = enHaut(), p = dh ? new THREE.Vector3(pov.x, pov.y, pov.z) : surVoie(posS); grimpeur.position.copy(p); grimpeur.position.y += 1.5; grimpeur.scale.setScalar(Math.max(.8, cam.position.distanceTo(p) * (dh ? .011 : .006))); grimpeur.visible = !marche && (!pov || dh);
   majTuiles(); ombresNettes(cam.position.y - sol(cam.position.x, cam.position.z), scene.children.filter(o => o.renderOrder || o === grimpeur)); ren.render(scene, cam); majEtiq(); MISE.trame?.();
 }
-{ const c = CONF.cam || (() => { const a = PTS[0], b = PTS[PTS.length - 1], m = a.clone().lerp(b, .5), d = Math.max(3000, a.distanceTo(b) * 1.1); return [[m.x - d * .55, m.y + d * .6, m.z + d * .75], [m.x, m.y - 300, m.z]]; })(); cam.position.set(...c[0]); ctl.target.set(...c[1]); }
+MISE.accueil = true; { const [q, c] = cadrage(); cam.position.copy(q); ctl.target.copy(c); cam.lookAt(c); }
 const ete = window.SAISON === 'ete', h0 = CONF.h0 ?? 480, h1 = CONF.h1 ?? 1050; $('#hh').min = h0; $('#hh').max = h1; $('#hh').value = CONF.hInit ?? 930;
 $('#hh').previousElementSibling.firstChild.textContent = `Soleil ${CONF.date} `; if (ete) { $('#chiver').checked = false; U.hiver.value = 0; }
-taille(); soleil(+$('#hh').value); majInfo(); fiche(); requestAnimationFrame(boucle);
+taille(); soleil(+$('#hh').value); majInfo(); requestAnimationFrame(boucle);
 const att = setInterval(() => { if (cache.get('0_0_0')?.etat === 2) { clearInterval(att); $('#charge').style.opacity = 0; setTimeout(() => $('#charge').remove(), 500); const id = location.hash.slice(1); if (VIDEOS[id]) duoOn(id); // lien direct : #couloir, #bosses…
   } }, 60);
-window.__mb = { sauter, redessine, az360: () => P360[yt.id] ? a360(yt.id, ytTemps()).az : NaN, dit: ytDit, lance360: (id, t) => { if (!duo) duoOn(); main = 0; libre = false; pov.regarde = false; lance(id, t); }, yt: () => ({ ...yt, tt: ytTemps() }), posS: () => posS, voie: s => surVoie(s), cam, ctl, cache, aller, ren, sol, vol: () => vol, pov: () => pov, etat: () => ({ file: file.length, actifs, vis: [...cache.values()].filter(t => t.mesh?.visible).length, max: Math.max(...[...cache.values()].filter(t => t.mesh?.visible).map(t => t.l)) }), va: s => { posS = s; majInfo(); } };
+window.__mb = { ecran: ecranDe, cadre: v => { CONF.vue = v; const [q, c] = cadrage(); vol = null; cam.position.copy(q); ctl.target.copy(c); cam.lookAt(c); cam.updateMatrixWorld(); redessine(); return cam.position.distanceTo(c); }, P: PASSAGES, sauter, redessine, az360: () => P360[yt.id] ? a360(yt.id, ytTemps()).az : NaN, dit: ytDit, lance360: (id, t) => { if (!duo) duoOn(); main = 0; libre = false; pov.regarde = false; lance(id, t); }, yt: () => ({ ...yt, tt: ytTemps() }), posS: () => posS, voie: s => surVoie(s), cam, ctl, cache, aller, ren, sol, vol: () => vol, pov: () => pov, etat: () => ({ file: file.length, actifs, vis: [...cache.values()].filter(t => t.mesh?.visible).length, max: Math.max(...[...cache.values()].filter(t => t.mesh?.visible).map(t => t.l)) }), va: s => { posS = s; majInfo(); } };
 
 // Pavé tactile et Moonlight : le clic droit arrive comme un tapotement, jamais maintenu. Il attrape alors la vue ; elle suit la souris jusqu'à un arrêt ou un clic
 { let d = null, tient = null, fin = 0; const ev = (t, e, el) => el.dispatchEvent(new PointerEvent(t, { pointerId: e.pointerId, pointerType: 'mouse', isPrimary: true, button: 2, buttons: t === 'pointerup' ? 0 : 2, clientX: e.clientX, clientY: e.clientY }));
@@ -505,18 +497,18 @@ window.__mb = { sauter, redessine, az360: () => P360[yt.id] ? a360(yt.id, ytTemp
 function regarde() { let m = .3, o = null; for (const L of LIEUX) { const dx = L.p.x - (pov?.x ?? 0), dz = L.p.z - (pov?.z ?? 0); if (dx * dx + dz * dz < 9e4) continue; const e = Math.abs(court(Math.atan2(dx, -dz) - (pov?.lacet ?? 0))); if (e < m) { m = e; o = L.nom; } } return o; }
 // même règle que videoSuit : une vidéo choisie pour ce passage, ou une 360 filmée à moins de 50 m
 const AVEC360 = PASSAGES.map(p => CLIPS.some(c => c.pass === p.id) || !!proche(p.s, 50));
-topo({ avec360: AVEC360, hautMet, vitesse, vtMax, film, filmVa, pentes: V.pts.map(p => p[3]), MISE, son: mettreSon, P: PASSAGES, PTS, LON, pas: V.pas, temps, duree, va, ensemble, sauter, taille, redessine, onglet, details, duoOn, duoOff, povOn, videos: VIDEOS, vite: d => povVitesse(pov.v + d),
+// choix du sommet, de la voie et de la saison (recharge la page : chaque voie a ses données)
+const CHOIX = (() => { const L = window.LISTE, S = window.SAISONS || L[window.MASSIF].s, NS = { ete: 'Été', hiver: 'Hiver', printemps: 'Printemps' };
+  return { liste: Object.entries(L).map(([m, d]) => ({ nom: d.nom, voies: Object.entries(d.v).map(([v, nom]) => ({ m, v, nom, ici: m === window.MASSIF && v === window.VOIE })) })), saisons: S.map(x => ({ s: x, nom: NS[x] || x, ici: x === window.SAISON })),
+    aller(m, v, s = window.SAISON) { const q = new URLSearchParams({ m, v }); if (((L[m].vs && L[m].vs[v]) || L[m].s).includes(s)) q.set('s', s); location.search = q.toString(); } }; })();
+if (!ZONES.length) $('#bacc').parentElement.hidden = true;
+document.title = `${window.LISTE[window.MASSIF].nom}, ${CONF.court.toLowerCase()}`; $('#cred').textContent = CONF.cred || $('#cred').textContent;
+// le point de la voie à l'écran, et s'il est caché par le relief
+function ecranDe(i) { const p = PASSAGES[i].pos, [w, h] = dims(); let libre = true; v.copy(p); v.y += 12; const d = v.distanceTo(cam.position); for (let k = 1; k < 30 && libre; k++) { const t = k / 30, x = cam.position.x + (v.x - cam.position.x) * t, z = cam.position.z + (v.z - cam.position.z) * t; if (sol(x, z) > cam.position.y + (v.y - cam.position.y) * t + 6 + d * .004) libre = false; } v.copy(p).project(cam); return [(v.x + 1) / 2 * w, (1 - v.y) / 2 * h, v.z < 1, libre]; }
+// arrivée et départ du soleil au passage, pour la date de CONF
+const soleilA = i => { const e = V.ensoleille[Math.min(V.ensoleille.length - 1, Math.round(PASSAGES[i].s / 100))].filter(h => h <= CONF.fin); return e.length ? [hm(e[0] * 60), hm(e.at(-1) * 60)] : null; };
+topo({ CHOIX, CONF, ecran: ecranDe, soleilA, blocAcc, TECH, SRCT, mem, garde, esc, arretMarche, cadre: (x, y) => { MISE.dx = x; MISE.dy = y; const [w, h] = dims(); cam.setViewOffset(w, h, x, y, w, h); cam.updateProjectionMatrix(); redessine(); }, recadre: () => { const [q, c] = cadrage(); vol = null; cam.position.copy(q); ctl.target.copy(c); cam.lookAt(c); redessine(); }, loin: () => { const [q] = cadrage(); return !vol && cam.position.distanceTo(q) > 60; }, avec360: AVEC360, hautMet, vitesse, vtMax, film, filmVa, pentes: V.pts.map(p => p[3]), MISE, son: mettreSon, P: PASSAGES, PTS, LON, pas: V.pas, temps, duree, va, ensemble, sauter, taille, redessine, onglet, details, duoOn, duoOff, povOn, videos: VIDEOS, vite: d => povVitesse(pov.v + d),
 
   fini: () => !$('#charge') || $('#charge').style.opacity === '0',
-  etat: () => { const d = pov ? pov.lacet : Math.atan2(ctl.target.x - cam.position.x, -(ctl.target.z - cam.position.z)); return { i: courant, s: posS, alt: surVoie(posS).y, pente: V.pts[Math.min(PTS.length - 1, Math.round(posS / V.pas))][3], pov: !!pov, haut: !!haut, reste: RESTE[Math.min(PTS.length - 1, Math.round(posS / V.pas))], restant: LON - posS, vers: duo ? regarde() : null, duo, auto: !!(marche || pov?.auto || duo && yt.etat === 1), az: ((d * 180 / Math.PI) % 360 + 360) % 360, kmh: pov ? VIT[pov.v] * 3.6 | 0 : 0, clip, son }; } });
+  etat: () => { const d = pov ? pov.lacet : Math.atan2(ctl.target.x - cam.position.x, -(ctl.target.z - cam.position.z)); return { i: courant, s: posS, alt: surVoie(posS).y, pente: V.pts[Math.min(PTS.length - 1, Math.round(posS / V.pas))][3], pov: !!pov, haut: !!haut, reste: RESTE[Math.min(PTS.length - 1, Math.round(posS / V.pas))], restant: LON - posS, vers: duo ? regarde() : null, duo, marche: !!marche, auto: !!(marche || pov?.auto || duo && yt.etat === 1), az: ((d * 180 / Math.PI) % 360 + 360) % 360, kmh: pov ? VIT[pov.v] * 3.6 | 0 : 0, clip, son }; } });
 
-// choix du sommet, de la voie et de la saison (recharge la page : chaque voie a ses données)
-{ const L = window.LISTE, aller = (m, v, s) => { const q = new URLSearchParams({ m, v }); if (s) q.set('s', s); location.search = q.toString(); };
-  const sel = document.createElement('select'); sel.id = 'choix'; sel.setAttribute('aria-label', 'Sommet et voie');
-  for (const [m, d] of Object.entries(L)) for (const [v, n] of Object.entries(d.v)) sel.add(new Option(`${d.nom} · ${n}`, m + '/' + v, false, m === window.MASSIF && v === window.VOIE));
-  sel.onchange = () => { const [m, v] = sel.value.split('/'); aller(m, v, ((L[m].vs && L[m].vs[v]) || L[m].s).includes(window.SAISON) ? window.SAISON : null); };
-  const h = document.querySelector('#topo header div'); if (h) h.prepend(sel);
-  const S = window.SAISONS || L[window.MASSIF].s, NS = { ete: 'Été (mi-août)', hiver: window.MASSIF === 'montblanc' ? 'Hiver (fin janvier)' : 'Hiver (début mars)', printemps: 'Printemps (mi-avril)' };
-  if (S.length > 1) { const l = document.createElement('label'); l.innerHTML = `Saison <select id="saison">${S.map(x => `<option value="${x}" ${x === window.SAISON ? 'selected' : ''}>${NS[x] || x}</option>`).join('')}</select>`; $('#reglages').insertBefore(l, $('#reglages label')); l.querySelector('select').onchange = e => aller(window.MASSIF, window.VOIE, e.target.value); }
-  if (!ZONES.length) $('#bacc').parentElement.hidden = true;
-  document.title = `${L[window.MASSIF].nom}, ${CONF.court.toLowerCase()}`; $('#cred').textContent = CONF.cred || $('#cred').textContent; }

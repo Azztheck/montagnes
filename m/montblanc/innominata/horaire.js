@@ -8,7 +8,7 @@ const H = {
   PLANS: [
     { id: 'i3', nom: '3 jours : Monzino, Eccles, sommet', vu: "Le plus courant : le refuge Monzino le premier soir, le bivouac Eccles le deuxième, le sommet le troisième jour", d: [15, 4.5, 1.5], j: [['bas', 'monzino'], ['monzino', 'eccles'], ['eccles', 'haut']] },
     { id: 'i2', nom: '2 jours : Eccles en un jour', vu: "Parking directement au bivouac Eccles (de 6h30 à 7h30 de marche selon les sorties), sommet le lendemain", d: [7, 1.5], j: [['bas', 'eccles'], ['eccles', 'haut']] }],
-  intro: "Calé sur les cordées publiées sur Camptocamp, pauses comprises. Le rythme règle tout d'un coup. Pas de descente calculée : on redescend par le Goûter, les 3 Monts ou la voie normale italienne.",
+  intro: "Calé sur les cordées publiées sur Camptocamp, pauses comprises. Le rythme s'applique à toutes les durées. Descente non calculée : par le Goûter, les 3 Monts ou la voie normale italienne.",
   departs: `<ul><li><b>Du bivouac Eccles</b> : départs de 0h30 à 3h30 (2023 à 2026). Un départ à 1h30 s'est révélé trop tôt, et une cordée se serait mieux trouvée de partir vers 3h (sortie du 23/07/2024)</li><li>Passer le grand couloir avant 6h30 : le soleil y déclenche les pierres</li></ul><p class="src">Heures lues dans les sorties Camptocamp.</p>`,
   vraiesIntro: `<p>61 sorties publiées, toutes de juin à octobre. Eccles → sommet : médiane 8h (10 sorties, de 5h20 à 10h45). Parking → Monzino : 1h45. Monzino → Eccles : de 3h30 à 6h.</p>`,
   VRAIES: [
