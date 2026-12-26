@@ -1,1 +1,15 @@
-export const VIDEOS = {};
+// Vidéos 360 par passage : [YouTube, début, fin, titre, quand]. Calage dans pistes360.js (positions estimées)
+const V = 'vm3FqQhwmmM', v = 'Mise en ligne en février 2019, en été';
+export const VIDEOS = {
+  breuil: [[V, 0, 60, 'Le départ au village', v]],
+  orionde: [[V, 200, 285, 'Le sentier vers l\'Oriondé', v]],
+  croce: [[V, 285, 400, 'Les gradins après la croix', v]],
+  traversee: [[V, 400, 520, 'Le plateau et les névés sous la Testa del Leone', v]],
+  col: [[V, 520, 600, 'La montée au col du Lion', v]],
+  carrel: [[V, 600, 700, 'Le départ de la cabane Carrel, de nuit', v]],
+  mauvais: [[V, 680, 765, 'Les premières cordes', v]],
+  linceul: [[V, 765, 830, 'Vers le Linceul', v]],
+  tyndall: [[V, 830, 925, 'L\'arête vers le Pic Tyndall', v]],
+  jordan: [[V, 925, 1000, 'L\'échelle Jordan et la corde Pirovano', v]],
+  sommet: [[V, 1000, 1034, 'Au sommet', v]]
+};
