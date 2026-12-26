@@ -1,6 +1,6 @@
 import { onglet as horaire } from 'v/horaire';
 import { onglet as meteo } from 'm/meteo';
-import topo from './ui/topo.js?v=23';
+import topo from './ui/topo.js?v=24';
 import { refuges } from 'm/refuges';
 import * as THREE from 'three';
 import { Nav } from './nav.js';
@@ -461,7 +461,7 @@ function montre(id, t) { libre = false; if (!duo) { duo = true; document.body.cl
 function cache360() { if (!duo) return; duo = false; vlStop(); clip = panneau.c = null; $('#vcadre').innerHTML = $('#vclips').innerHTML = $('#vtxt').innerHTML = ''; yt = { id: null, t: 0, ts: 0, etat: -1, k: -1 }; libre = false; cam.fov = pov ? 66 : 48; document.body.classList.remove('duo'); $('#bvid').setAttribute('aria-pressed', false); taille(); }
 function arretAuto() { if (pov?.auto) { pov.auto = false; $('#lire').textContent = '▶'; } }
 // changement de passage par la liste ou les flèches
-function videoSuit() { if (!voulu || performance.now() - main < 1000) return; const id = PASSAGES[courant].id, c = CLIPS.find(c => c.pass === id); if (c) { if (clip?.pass !== id) joue(c); } else cache360(); }
+function videoSuit() { if (!voulu || performance.now() - main < 1000) return; const id = PASSAGES[courant].id, c = CLIPS.find(c => c.pass === id); if (c) { if (clip?.pass !== id) joue(c); return; } const o = proche(posS, 50); if (!o) return cache360(); if (o.id === yt.id && Math.abs(o.t - ytTemps()) < 3) return; main = 0; montre(o.id, o.t); panneau(); }
 // bouton Vidéo : la 360 d'ici, sinon la plus proche sur la voie
 function duoOn(id) { arretMarche(); voulu = true; main = performance.now(); if (id) posS = PASSAGES.find(p => p.id === id).s; posS = clamp(posS, 0, LON); if (!pov) povOn(); const c = id && CLIPS.find(c => c.pass === id); if (c) { joue(c); return; }
   const pres = Math.abs(posS - Math.min(LON, PASSAGES[Math.max(0, courant)].s)) < 80 && CLIPS.find(c => c.pass === PASSAGES[Math.max(0, courant)].id), o = proche(posS, 50); if (!pres && o) { main = 0; montre(o.id, o.t); panneau(); return; }
@@ -498,7 +498,9 @@ window.__mb = { sauter, redessine, az360: () => P360[yt.id] ? a360(yt.id, ytTemp
 { let r = 0; RESTE[PTS.length - 1] = 0; for (let i = PTS.length - 2; i >= 0; i--) RESTE[i] = r += Math.max(0, PTS[i + 1].y - PTS[i].y); }
 // le sommet ou la vallée le plus au centre du regard, sinon rien
 function regarde() { let m = .3, o = null; for (const L of LIEUX) { const dx = L.p.x - (pov?.x ?? 0), dz = L.p.z - (pov?.z ?? 0); if (dx * dx + dz * dz < 9e4) continue; const e = Math.abs(court(Math.atan2(dx, -dz) - (pov?.lacet ?? 0))); if (e < m) { m = e; o = L.nom; } } return o; }
-topo({ hautMet, vitesse, vtMax, film, filmVa, pentes: V.pts.map(p => p[3]), MISE, son: mettreSon, P: PASSAGES, PTS, LON, pas: V.pas, temps, duree, va, ensemble, sauter, taille, redessine, onglet, details, duoOn, duoOff, povOn, videos: VIDEOS, vite: d => povVitesse(pov.v + d),
+// même règle que videoSuit : une vidéo choisie pour ce passage, ou une 360 filmée à moins de 50 m
+const AVEC360 = PASSAGES.map(p => CLIPS.some(c => c.pass === p.id) || !!proche(p.s, 50));
+topo({ avec360: AVEC360, hautMet, vitesse, vtMax, film, filmVa, pentes: V.pts.map(p => p[3]), MISE, son: mettreSon, P: PASSAGES, PTS, LON, pas: V.pas, temps, duree, va, ensemble, sauter, taille, redessine, onglet, details, duoOn, duoOff, povOn, videos: VIDEOS, vite: d => povVitesse(pov.v + d),
 
   fini: () => !$('#charge') || $('#charge').style.opacity === '0',
   etat: () => { const d = pov ? pov.lacet : Math.atan2(ctl.target.x - cam.position.x, -(ctl.target.z - cam.position.z)); return { i: courant, s: posS, alt: surVoie(posS).y, pente: V.pts[Math.min(PTS.length - 1, Math.round(posS / V.pas))][3], pov: !!pov, haut: !!haut, reste: RESTE[Math.min(PTS.length - 1, Math.round(posS / V.pas))], restant: LON - posS, vers: duo ? regarde() : null, duo, auto: !!(marche || pov?.auto || duo && yt.etat === 1), az: ((d * 180 / Math.PI) % 360 + 360) % 360, kmh: pov ? VIT[pov.v] * 3.6 | 0 : 0, clip, son }; } });
