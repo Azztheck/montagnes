@@ -348,14 +348,32 @@ const synchro = () => duo && P360[yt.id], ytTemps = () => yt.t + (yt.etat === 1 
 // lecteur k fois plus grand que son cadre puis réduit : YouTube choisit la qualité d'après sa taille
 function agrandi() { const c = $('#vcadre'); c.style.setProperty('--k', clamp(Math.sqrt((petit ? 2.4e6 : 5.4e6) / Math.max(1, c.clientWidth * c.clientHeight)), 1, 5).toFixed(3)); };
 let son = false; const mettreSon = v => { son = v; ytDit(v ? 'unMute' : 'mute'); if (v) ytDit('setVolume', 80); };
-const ytDit = (func, ...args) => $('#vcadre iframe')?.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args }), '*');
+// version locale : les vidéos téléchargées (site/vloc, jamais en ligne) sont lues dans une sphère, avec les mêmes commandes que le lecteur YouTube
+const LOCAL = /^(127\.0\.0\.1|localhost)$/.test(location.hostname); let VL = null;
+// la liste du dossier (servie par lancer.py) : une seule requête, pas d'erreur 404 quand une vidéo manque
+let vlocL = null; async function vloc(id) { if (!LOCAL) return null; vlocL ??= fetch('vloc/').then(r => r.ok ? r.text() : '').catch(() => ''); const l = await vlocL, f = ['mp4', 'webm'].map(x => `${id}.${x}`).find(f => l.includes(`href="${f}"`)); return f ? 'vloc/' + f : null; }
+function vlStop() { if (!VL) return; const o = VL; VL = null; o.v.pause(); o.v.removeAttribute('src'); o.v.load(); o.tx.dispose(); o.r.dispose(); o.r.forceContextLoss(); }
+function vlMonte(u, t) { vlStop(); const c = $('#vcadre'), v = document.createElement('video'); c.innerHTML = ''; Object.assign(v, { src: u, muted: true, playsInline: true, preload: 'auto' });
+  const r = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' }); r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.domElement.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none'; c.appendChild(r.domElement);
+  const sc = new THREE.Scene(), g = new THREE.SphereGeometry(500, 96, 48), tx = new THREE.VideoTexture(v); g.scale(-1, 1, 1); tx.colorSpace = THREE.SRGBColorSpace; sc.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: tx })));
+  const cm = new THREE.PerspectiveCamera(70, 1, .1, 1000); cm.rotation.order = 'YXZ'; const o = VL = { v, r, tx, yaw: 0, pitch: 0, fov: 90 };
+  const etat = () => { if (VL !== o) return; yt.t = v.currentTime; yt.ts = performance.now(); yt.etat = v.ended ? 0 : v.paused ? 2 : 1; if (yt.etat === 1 && performance.now() - main > 800) libre = false; redessine(); };
+  ['play', 'playing', 'pause', 'seeked', 'ended'].forEach(n => v.addEventListener(n, etat));
+  v.addEventListener('timeupdate', () => { if (VL === o && performance.now() > (yt.saut || 0)) { yt.t = v.currentTime; yt.ts = performance.now(); } });
+  v.addEventListener('loadedmetadata', () => { v.currentTime = t; yt.vu = true; v.play().catch(() => { }); }, { once: true });
+  // champ de YouTube = mesuré sur le grand côté
+  const dessine = () => { if (VL !== o) return; requestAnimationFrame(dessine); const w = c.clientWidth, h = c.clientHeight; if (!w || !h) return; if (r.domElement.width !== Math.round(w * r.getPixelRatio())) r.setSize(w, h, false);
+    const a = w / h, f = o.fov * RAD; cm.aspect = a; cm.fov = (a >= 1 ? 2 * Math.atan(Math.tan(f / 2) / a) : f) / RAD; cm.rotation.y = Math.PI / 2 - o.yaw * RAD; cm.rotation.x = o.pitch * RAD; cm.updateProjectionMatrix(); r.render(sc, cm); }; dessine(); }
+function vlDit(f, a) { const v = VL.v; if (f === 'playVideo') v.play().catch(() => { }); else if (f === 'pauseVideo') v.pause(); else if (f === 'seekTo') v.currentTime = a[0]; else if (f === 'mute') v.muted = true; else if (f === 'unMute') v.muted = false; else if (f === 'setVolume') v.volume = a[0] / 100; else if (f === 'setSphericalProperties') Object.assign(VL, { yaw: a[0].yaw, pitch: a[0].pitch, fov: a[0].fov }); }
+const ytDit = (func, ...args) => VL ? vlDit(func, args) : $('#vcadre iframe')?.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args }), '*');
 addEventListener('message', e => { const f = $('#vcadre iframe'); if (!f || e.source !== f.contentWindow || typeof e.data !== 'string') return; let d; try { d = JSON.parse(e.data); } catch { return; } const n = d.info; if (!n || typeof n !== 'object') return; yt.vu = true;
   if (n.playerState !== undefined) { yt.t = ytTemps(); yt.ts = performance.now(); yt.etat = n.playerState; if (yt.etat > 0) $('#vbloc')?.remove(); if (yt.etat === 1 && performance.now() - main > 800) libre = false; } if (n.currentTime !== undefined && performance.now() > (yt.saut || 0)) { yt.t = n.currentTime; yt.ts = performance.now(); } redessine(); });
 setInterval(() => { if (duo && yt.id && !yt.vu) $('#vcadre iframe')?.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), '*'); }, 250);
 function lance(id, t) { if (yt.id === id && yt.vu) { ytSaute(t); ytDit('playVideo'); return; } yt = { id, t, ts: performance.now(), etat: -1, k: -1 }; vise.a = null; son = false; if (pov) pov.regarde = false; agrandi();
+  vlStop(); vloc(id).then(u => { if (yt.id !== id) return; if (u) { vlMonte(u, t); return; }
   $('#vcadre').innerHTML = `<iframe title="Vidéo 360" src="https://www.youtube-nocookie.com/embed/${id}?start=${t | 0}&autoplay=1&mute=1&controls=0&disablekb=1&fs=0&iv_load_policy=3&rel=0&playsinline=1&hl=fr&enablejsapi=1&origin=${encodeURIComponent(location.origin)}" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
   // rien ne démarre au bout de 8 s : réseau coupé, ou YouTube demande une vérification
-  const o = yt; setTimeout(() => { if (yt === o && yt.etat === -1 && duo) $('#vcadre').insertAdjacentHTML('beforeend', `<div id="vbloc"><b>La vidéo ne démarre pas</b><p>YouTube demande peut-être de vérifier que tu n'es pas un robot, ou internet est coupé.</p><a href="https://www.youtube.com/watch?v=${id}&t=${t | 0}s" target="_blank" rel="noopener">Ouvrir sur YouTube</a></div>`), ['pointerdown', 'pointerup', 'click'].forEach(n => $('#vbloc').addEventListener(n, e => e.stopPropagation())); }, 8000); }
+  const o = yt; setTimeout(() => { if (yt === o && yt.etat === -1 && duo) $('#vcadre').insertAdjacentHTML('beforeend', `<div id="vbloc"><b>La vidéo ne démarre pas</b><p>YouTube demande peut-être de vérifier que tu n'es pas un robot, ou internet est coupé.</p><a href="https://www.youtube.com/watch?v=${id}&t=${t | 0}s" target="_blank" rel="noopener">Ouvrir sur YouTube</a></div>`), ['pointerdown', 'pointerup', 'click'].forEach(n => $('#vbloc').addEventListener(n, e => e.stopPropagation())); }, 8000); }); }
 function ytSaute(t) { yt.t = t; yt.ts = performance.now(); yt.saut = yt.ts + 500; yt.k = -1; ytDit('seekTo', t, true); }
 // ---------- vidéos 360 : la caméra de la vidéo tourne avec la POV (dans le lecteur YouTube, glisser à la souris ne tourne rien : ça met en pause) ----------
 const vise = { a: null, t: 0 }, RAD = Math.PI / 180, court = a => Math.atan2(Math.sin(a), Math.cos(a));
@@ -386,7 +404,7 @@ function panneau() { const t = ytTemps(), dans = c => c.id === yt.id && t >= c.d
   $('#vclips').innerHTML = l.length > 1 ? l.map((c, i) => `<button data-i="${i}" aria-pressed="${c === clip}">${c.titre}</button>`).join('') : ''; $$('#vclips button').forEach(b => b.onclick = () => joue(l[+b.dataset.i])); }
 function joue(c) { main = 0; libre = false; clip = c; arretAuto(); montre(c.id, c.d); panneau(); }
 function montre(id, t) { libre = false; if (!duo) { duo = true; document.body.classList.add('duo'); $('#bvid').setAttribute('aria-pressed', true); taille(); } $('#lire').textContent = '▶'; lance(id, t); }
-function cache360() { if (!duo) return; duo = false; clip = panneau.c = null; $('#vcadre').innerHTML = $('#vclips').innerHTML = $('#vtxt').innerHTML = ''; yt = { id: null, t: 0, ts: 0, etat: -1, k: -1 }; libre = false; cam.fov = pov ? 66 : 48; document.body.classList.remove('duo'); $('#bvid').setAttribute('aria-pressed', false); taille(); }
+function cache360() { if (!duo) return; duo = false; vlStop(); clip = panneau.c = null; $('#vcadre').innerHTML = $('#vclips').innerHTML = $('#vtxt').innerHTML = ''; yt = { id: null, t: 0, ts: 0, etat: -1, k: -1 }; libre = false; cam.fov = pov ? 66 : 48; document.body.classList.remove('duo'); $('#bvid').setAttribute('aria-pressed', false); taille(); }
 function arretAuto() { if (pov?.auto) { pov.auto = false; $('#lire').textContent = '▶'; } }
 // changement de passage par la liste ou les flèches
 function videoSuit() { if (!voulu || performance.now() - main < 1000) return; const id = PASSAGES[courant].id, c = CLIPS.find(c => c.pass === id); if (c) { if (clip?.pass !== id) joue(c); } else cache360(); }
