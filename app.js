@@ -1,6 +1,6 @@
 import { onglet as horaire } from 'v/horaire';
 import { onglet as meteo } from 'm/meteo';
-import topo from './ui/topo.js?v=29';
+import topo from './ui/topo.js?v=30';
 import { refuges } from 'm/refuges';
 import { corrige } from 'detail';
 import { autres } from 'histo';
@@ -182,14 +182,14 @@ function ombresNettes(haut, autres) { // carte d'ombre centrée devant l'observa
 }
 // ---------- vraies parois depuis le nuage laser (scripts/laser/) : elles remplacent la nappe là où le masque le dit ----------
 let PAROIS = [], paroiD = petit ? 170 : 420;
-if (CONF.paroi) fetch(`${MB}paroi/${CONF.paroi}.json?v=1`).then(r => r.json()).then(async j => {
-  const im = await createImageBitmap(await (await fetch(`${MB}paroi/${CONF.paroi}.png?v=1`)).blob(), { imageOrientation: 'flipY', colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), tx = new THREE.Texture(im);
+if (CONF.paroi) fetch(`${MB}paroi/${CONF.paroi}.json?v=2`).then(r => r.json()).then(async j => {
+  const im = await createImageBitmap(await (await fetch(`${MB}paroi/${CONF.paroi}.png?v=2`)).blob(), { imageOrientation: 'flipY', colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), tx = new THREE.Texture(im);
   Object.assign(tx, { flipY: false, magFilter: THREE.NearestFilter, minFilter: THREE.NearestFilter, generateMipmaps: false, needsUpdate: true }); U.masque.value = tx; U.masqueR.value.set(...j.m);
-  const tl = new THREE.TextureLoader(); [['tParoi', 'paroi'], ['tDalle', 'dalle']].forEach(([u, f]) => tl.load(`${MB}paroi/${f}.webp?v=1`, x => { x.wrapS = x.wrapT = THREE.RepeatWrapping; x.anisotropy = 8; U[u].value = x; redessine(); }));
+  const tl = new THREE.TextureLoader(); [['tParoi', 'paroi'], ['tDalle', 'dalle']].forEach(([u, f]) => tl.load(`${MB}paroi/${f}.webp?v=2`, x => { x.wrapS = x.wrapT = THREE.RepeatWrapping; x.anisotropy = 8; U[u].value = x; redessine(); }));
   PAROIS = j.p.map((p, n) => ({ n, p, etat: 0, box: new THREE.Box3(new THREE.Vector3(p.b[0], p.b[1], p.b[2]), new THREE.Vector3(p.b[3], p.b[4], p.b[5])) })); redessine();
 }).catch(e => console.error('paroi', e));
 async function paroiCharge(o) {
-  o.etat = 1; const u = `${MB}paroi/${CONF.paroi}_${o.n}`, [b, im] = await Promise.all([fetch(u + '.bin?v=1').then(r => r.arrayBuffer()), fetch(u + '.jpg?v=1').then(r => r.blob()).then(b => createImageBitmap(b, { imageOrientation: 'flipY' }))]);
+  o.etat = 1; const u = `${MB}paroi/${CONF.paroi}_${o.n}`, [b, im] = await Promise.all([fetch(u + '.bin?v=2').then(r => r.arrayBuffer()), fetch(u + '.jpg?v=2').then(r => r.blob()).then(b => createImageBitmap(b, { imageOrientation: 'flipY' }))]);
   const [ax, ay, az, ex, ey, ez, nv, ni] = new Float32Array(b, 0, 8), q = new Uint16Array(b, 32, nv * 3), t = new Uint8Array(b, 32 + nv * 6, ni * 3), P = new Float32Array(nv * 3), W = new Float32Array(nv * 2), A = new Uint8Array(nv).fill(255), I = new Uint32Array(ni), r = o.p;
   for (let i = 0; i < nv; i++) { const x = ax + q[3 * i] * ex, z = az + q[3 * i + 2] * ez; P[3 * i] = x - ax; P[3 * i + 1] = q[3 * i + 1] * ey; P[3 * i + 2] = z - az; W[2 * i] = (x - r.x) / r.c; W[2 * i + 1] = 1 - (z - r.z) / r.c; }
   for (let i = 0; i < ni; i++) I[i] = t[3 * i] | t[3 * i + 1] << 8 | t[3 * i + 2] << 16;
@@ -198,7 +198,7 @@ async function paroiCharge(o) {
   o.mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: { ...U, map: { value: tex } }, vertexShader: VS, fragmentShader: FS, side: THREE.DoubleSide })); o.mesh.position.set(ax, ay, az); o.mesh.visible = false; scene.add(o.mesh); o.etat = 2; redessine();
 }
 function majParois() { for (const o of PAROIS) { const d = o.box.distanceToPoint(cam.position); if (!o.etat && d < paroiD) paroiCharge(o).catch(e => { console.error('paroi', o.n, e); o.etat = 3; });
-  if (o.etat === 2) { if (d > paroiD * 2.2 && petit) { scene.remove(o.mesh); o.mesh.geometry.dispose(); o.mesh.material.uniforms.map.value.dispose(); o.mesh.material.dispose(); o.mesh = null; o.etat = 0; U.paroiOn.value[o.n] = 0; continue; } const v = d < paroiD * 1.6; o.mesh.visible = v; U.paroiOn.value[o.n] = v ? 1 : 0; } } }
+  if (o.etat === 2) { if (d > paroiD * 2.2 && petit) { scene.remove(o.mesh); o.mesh.geometry.dispose(); o.mesh.material.uniforms.map.value.dispose(); o.mesh.material.dispose(); o.mesh = null; o.etat = 0; U.paroiOn.value[o.n] = 0; continue; } const v = paroiTest && d < paroiD * 1.6; o.mesh.visible = v; U.paroiOn.value[o.n] = v ? 1 : 0; } } }
 function sol(x, z) { // altitude du terrain le plus fin chargé
   const a = x + S / 2, b = S / 2 - z; if (a <= 0 || b <= 0 || a >= S || b >= S) return 0;
   for (let l = 8; l >= 0; l--) { const c = S / 2 ** l, i = a / c | 0, j = b / c | 0, t = cache.get(`${l}_${i}_${j}`);
@@ -541,7 +541,11 @@ $('#hh').previousElementSibling.firstChild.textContent = `Soleil ${CONF.date} `;
 taille(); soleil(+$('#hh').value); majInfo(); requestAnimationFrame(boucle);
 const att = setInterval(() => { if (cache.get('0_0_0')?.etat === 2) { clearInterval(att); $('#charge').style.opacity = 0; setTimeout(() => $('#charge').remove(), 500); const id = location.hash.slice(1); if (VIDEOS[id]) duoOn(id); // lien direct : #couloir, #bosses…
   } }, 60);
-window.__mb = { ecran: ecranDe, cadre: v => { CONF.vue = v; const [q, c] = cadrage(); vol = null; cam.position.copy(q); ctl.target.copy(c); cam.lookAt(c); cam.updateMatrixWorld(); redessine(); return cam.position.distanceTo(c); }, P: PASSAGES, sauter, redessine, az360: () => P360[yt.id] ? a360(yt.id, ytTemps()).az : NaN, dit: ytDit, lance360: (id, t) => { if (!duo) duoOn(); main = 0; libre = false; pov.regarde = false; lance(id, t); }, yt: () => ({ ...yt, tt: ytTemps() }), posS: () => posS, voie: s => surVoie(s), cam, ctl, cache, aller, ren, sol, vol: () => vol, pov: () => pov, etat: () => ({ file: file.length, actifs, vis: [...cache.values()].filter(t => t.mesh?.visible).length, max: Math.max(...[...cache.values()].filter(t => t.mesh?.visible).map(t => t.l)) }), va: s => { posS = s; majInfo(); } };
+// contrôle des trous (scripts/test_trous.py) : distance vue par pixel, 96 x 64
+let paroiTest = true; function profondeur() { const w = 96, h = 64, t = new THREE.WebGLRenderTarget(w, h), b = new Uint8Array(w * h * 4), cache = scene.children.filter(o => o.visible && (o.renderOrder || o === grimpeur || o === bati)), fond = scene.background; cache.forEach(o => { o.visible = false; });
+  const m = new THREE.ShaderMaterial({ uniforms: U, vertexShader: VS, fragmentShader: `precision highp float;varying vec3 vP;varying float vA;uniform sampler2D masque;uniform vec4 masqueR;uniform float paroiOn[16];${TROU}void main(){if(trou())discard;float d=min(distance(cameraPosition,vP)/4.,255.);gl_FragColor=vec4(floor(d)/255.,fract(d),0.,1.);}`, side: THREE.DoubleSide });
+  scene.background = null; scene.overrideMaterial = m; ren.setRenderTarget(t); ren.setClearColor(0xffffff, 1); ren.clear(); ren.render(scene, cam); ren.readRenderTargetPixels(t, 0, 0, w, h, b); ren.setRenderTarget(null); scene.overrideMaterial = null; scene.background = fond; cache.forEach(o => { o.visible = true; }); t.dispose(); m.dispose(); const o = []; for (let i = 0; i < w * h; i++) o.push((b[4 * i] + b[4 * i + 1] / 255) * 4); return o; }
+window.__mb = { profondeur, paroi: v => { paroiTest = !!v; },  ecran: ecranDe, cadre: v => { CONF.vue = v; const [q, c] = cadrage(); vol = null; cam.position.copy(q); ctl.target.copy(c); cam.lookAt(c); cam.updateMatrixWorld(); redessine(); return cam.position.distanceTo(c); }, P: PASSAGES, sauter, redessine, az360: () => P360[yt.id] ? a360(yt.id, ytTemps()).az : NaN, dit: ytDit, lance360: (id, t) => { if (!duo) duoOn(); main = 0; libre = false; pov.regarde = false; lance(id, t); }, yt: () => ({ ...yt, tt: ytTemps() }), posS: () => posS, voie: s => surVoie(s), cam, ctl, cache, aller, ren, sol, vol: () => vol, pov: () => pov, etat: () => ({ file: file.length, actifs, vis: [...cache.values()].filter(t => t.mesh?.visible).length, max: Math.max(...[...cache.values()].filter(t => t.mesh?.visible).map(t => t.l)) }), va: s => { posS = s; majInfo(); } };
 
 // Pavé tactile et Moonlight : le clic droit arrive comme un tapotement, jamais maintenu. Il attrape alors la vue ; elle suit la souris jusqu'à un arrêt ou un clic
 { let d = null, tient = null, fin = 0; const ev = (t, e, el) => el.dispatchEvent(new PointerEvent(t, { pointerId: e.pointerId, pointerType: 'mouse', isPrimary: true, button: 2, buttons: t === 'pointerup' ? 0 : 2, clientX: e.clientX, clientY: e.clientY }));
