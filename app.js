@@ -1,6 +1,6 @@
 import { onglet as horaire } from 'v/horaire';
 import { onglet as meteo } from 'm/meteo';
-import topo from './ui/topo.js?v=22';
+import topo from './ui/topo.js?v=23';
 import { refuges } from 'm/refuges';
 import * as THREE from 'three';
 import { Nav } from './nav.js';
@@ -255,7 +255,9 @@ function ensemble() { povOff(); arretMarche(); courant = -1; voler(new THREE.Vec
 // ---------- POV : yeux à 1,75 m du sol ----------
 // ---------- pendant la vidéo : la 3D vue d'en haut, comme un drone qui suit ----------
 let haut = null; try { if (localStorage.getItem('vueHaut') === '1') haut = {}; } catch { }
-const enHaut = () => !!(haut && duo && pov), FOVV = () => MISE.fov || (petit ? 60 : 76);
+const enHaut = () => !!(haut && duo && pov), FOV0 = () => MISE.fov || (petit ? 60 : 76), FOVV = () => 2 * Math.atan(Math.tan(FOV0() * RAD / 2) / zoomV) / RAD;
+// molette (ou deux doigts) sur la vidéo : son champ, et rien d'autre ; bornes = ce que YouTube accepte, 30 à 120° sur le grand côté
+let zoomV = 1; function zoomVideo(k) { const c = $('#vcadre'), g = Math.tan(FOV0() * RAD / 2) * Math.max(c.clientWidth, c.clientHeight) / Math.max(1, ren.domElement.clientHeight); zoomV = clamp(zoomV * k, Math.min(1, g / Math.tan(60 * RAD)), g / Math.tan(15 * RAD)); redessine(); }
 function hautMet(o) { haut = o ? {} : null; try { localStorage.setItem('vueHaut', o ? '1' : '0'); } catch { } taille(); redessine(); }
 const cone = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(26 * 3), 3)), new THREE.MeshBasicMaterial({ color: 0xb3166b, transparent: true, opacity: .42, depthTest: false, side: THREE.DoubleSide }));
 { const ix = []; for (let i = 1; i < 25; i++) ix.push(0, i, i + 1); cone.geometry.setIndex(ix); cone.renderOrder = 6; cone.frustumCulled = false; cone.visible = false; } let coneA = 0;
@@ -263,21 +265,24 @@ function coneMet(a) { if (Math.abs(a - coneA) < .01) return; coneA = a; const P 
 scene.add(cone);
 // direction de la pente autour d'un point : le drone se place côté vallée, pour ne jamais avoir la montagne devant lui
 function versVallee(x, z) { const r = 260, a = sol(x + r, z) - sol(x - r, z), b = sol(x, z + r) - sol(x, z - r); return Math.hypot(a, b) < 60 ? null : Math.atan2(-a, b); }
+// mêmes contrôles que la vue normale (nav.js) : ici on ne fait que suivre le grimpeur, en décalant la caméra d'autant
 function camHaut(dt) {
-  const H = haut, p = new THREE.Vector3(pov.x, pov.y, pov.z), n = versVallee(p.x, p.z);
-  if (!H.c || H.c.distanceTo(p) > 400) { H.c = p.clone(); H.az = H.az0 = n ?? pov.lacet + Math.PI; H.el = H.el || .5; H.d = H.d || 90; H.dv = H.dv || 2300; }
-  const a = H.c.distanceTo(p); H.c.lerp(p, 1 - Math.exp(-dt * 3)); if (!H.touche && n !== null) { const e = court(n - H.az); H.az += e * (1 - Math.exp(-dt * .35)); if (Math.abs(e) > .01) redessine(); }
-  const k = H.dv - H.d; H.d += k * (1 - Math.exp(-dt * 3.2)); if (Math.abs(k) > H.dv * .003 || a > .05) redessine();
-  const c = Math.cos(H.el), q = new THREE.Vector3(Math.sin(H.az) * c, Math.sin(H.el), -Math.cos(H.az) * c).multiplyScalar(H.d).add(H.c), b = S / 2 - 40; if (Math.abs(q.x) < b && Math.abs(q.z) < b) q.y = Math.max(q.y, sol(q.x, q.z) + 25);
-  cam.position.copy(q); cam.lookAt(H.c); const v = $('#vcadre'); coneMet(2 * Math.atan(Math.tan(FOVV() * RAD / 2) * v.clientWidth / Math.max(1, v.clientHeight)));
-  cone.position.set(pov.x, pov.y + H.d * .004, pov.z); cone.rotation.y = -pov.lacet; cone.scale.setScalar(H.d * .2); }
+  const H = haut, p = new THREE.Vector3(pov.x, pov.y, pov.z), n = versVallee(p.x, p.z), c = Math.cos(.5), D = 2300, pose = a => { cam.position.set(Math.sin(a) * c, Math.sin(.5), -Math.cos(a) * c).multiplyScalar(D).add(H.c); ctl.target.copy(H.c); H.az = a; };
+  if (ctl.doigts.size || ctl.reste || touches.size || vol) H.touche = true;
+  if (!H.c || !H.touche && H.c.distanceTo(p) > 400) { H.c = p.clone(); ctl.reste = 0; ctl.vit.set(0, 0, 0); pose(n ?? pov.lacet + Math.PI); redessine(); }
+  const a = H.c.clone(); H.c.lerp(p, H.c.distanceTo(p) > 400 ? 1 : 1 - Math.exp(-dt * 3)); a.subVectors(H.c, a); if (a.length() > .01) redessine();
+  if (!H.touche) { const e = n === null ? 0 : court(n - H.az); if (Math.abs(e) > .01) redessine(); pose(H.az + e * (1 - Math.exp(-dt * .35))); }
+  else if (!vol) { cam.position.add(a); ctl.target.add(a); ctl.piv?.add(a); }
+  if (vol) cam.lookAt(ctl.target); else ctl.update(dt, touches);
+  const d = cam.position.distanceTo(p), v = $('#vcadre'); coneMet(2 * Math.atan(Math.tan(FOVV() * RAD / 2) * v.clientWidth / Math.max(1, v.clientHeight)));
+  cone.position.set(pov.x, pov.y + d * .004, pov.z); cone.rotation.y = -pov.lacet; cone.scale.setScalar(d * .2); }
 let pov = null; const VIT = [1.5, 4, 10, 25, 60];
 function povVitesse(i) { pov.v = clamp(i, 0, VIT.length - 1); $('#pvit').textContent = `${String(VIT[pov.v] * 3.6 | 0)} km/h`; }
 function povPose(s) { const p = surVoie(s), a = surVoie(Math.min(LON, s + 25)), b = s > LON - 25 ? surVoie(s - 25) : null; pov.x = p.x; pov.z = p.z; pov.y = null; pov.lacet = b ? Math.atan2(p.x - b.x, -(p.z - b.z)) : Math.atan2(a.x - p.x, -(a.z - p.z)); pov.tang = clamp(Math.atan2(a.y - p.y, 25) * .6, -.4, .5); posS = s; courant = 0; PASSAGES.forEach((q, k) => { if (q.s <= s + 60) courant = k; }); videoSuit(); $('#pnom').textContent = PASSAGES[courant].nom; }
 function povOn() { arretMarche(); touches.clear(); ctl.reste = 0; ctl.vit.set(0, 0, 0); ctl.doigts.clear(); vol = null; pov = { av: { p: cam.position.clone(), c: ctl.target.clone() }, auto: false, regard: 0 }; povVitesse(1); povPose(clamp(posS, 0, LON)); ctl.enabled = false; document.body.classList.add('pov'); $('#bpov').setAttribute('aria-pressed', true); cam.fov = 66; lift.value = -.75; $('#paide').hidden = false; clearTimeout(povOn.t); povOn.t = setTimeout(() => $('#paide').hidden = true, 6000); taille(); majInfo(); }
 function povOff() { if (!pov) return; duoOff(); const p = surVoie(posS), d = new THREE.Vector3(-Math.sin(pov.lacet), .55, Math.cos(pov.lacet)).multiplyScalar(260); pov = null; touches.clear(); ctl.enabled = true; ctl.target.copy(p); cam.position.copy(p).add(d); document.body.classList.remove('pov'); $('#bpov').setAttribute('aria-pressed', false); $('#lire').textContent = '▶'; cam.fov = 48; lift.value = 0; taille(); majInfo(); }
 function povPas(dt) {
-  const on = (...k) => k.some(x => touches.has(x)), av = on('KeyW', 'ArrowUp', 'av') - on('KeyS', 'ArrowDown', 'ar'), co = on('KeyD', 'ArrowRight') - on('KeyA', 'ArrowLeft'), vit = VIT[pov.v] * (on('ShiftLeft', 'ShiftRight') ? 3 : 1);
+  const on = (...k) => k.some(x => touches.has(x) && (!enHaut() || x === 'av' || x === 'ar')), av = on('KeyW', 'ArrowUp', 'av') - on('KeyS', 'ArrowDown', 'ar'), co = on('KeyD', 'ArrowRight') - on('KeyA', 'ArrowLeft'), vit = VIT[pov.v] * (on('ShiftLeft', 'ShiftRight') ? 3 : 1);
   const g = pov.pousse; pov.pousse = null; // clic droit glissé, en pixels
   if (pov.auto && (av || co || g)) { pov.auto = false; $('#lire').textContent = '▶'; }
   let bouge = false;
@@ -294,13 +299,16 @@ $('#bpov').onclick = () => pov ? povOff() : povOn();
 $('#pmoins').onclick = () => povVitesse(pov.v - 1); $('#pplus').onclick = () => povVitesse(pov.v + 1);
 [['#pav', 'av'], ['#par', 'ar']].forEach(([q, k]) => { const b = $(q); b.onpointerdown = e => { b.setPointerCapture(e.pointerId); touches.add(k); redessine(); }; b.onpointerup = b.onpointercancel = () => touches.delete(k); b.oncontextmenu = e => e.preventDefault(); });
 addEventListener('keydown', e => { if (/INPUT/.test(e.target.tagName) && e.target.type !== 'range') return; if (e.code === 'KeyP' && !e.ctrlKey) return $('#bpov').click(); if (e.ctrlKey || e.altKey || e.metaKey) return;
-  if (!pov) { if (e.target.tagName !== 'INPUT' && /^(Key[WASDQE]|Arrow|Shift)/.test(e.code)) { if (!e.code.startsWith('Shift')) { vol = null; arretMarche(); } if (e.code.startsWith('Arrow')) e.preventDefault(); touches.add(e.code); redessine(); } return; } if (e.code === 'Escape') return povOff(); if (e.code === 'Space') { e.preventDefault(); return $('#lire').click(); } if (/^(Key[WASD]|Arrow|Shift)/.test(e.code) && !e.ctrlKey) { e.preventDefault(); touches.add(e.code); redessine(); } });
+  if (!pov || enHaut() && !/^(Escape|Space)$/.test(e.code)) { if (e.target.tagName !== 'INPUT' && /^(Key[WASDQE]|Arrow|Shift)/.test(e.code)) { if (!e.code.startsWith('Shift')) { vol = null; arretMarche(); } if (e.code.startsWith('Arrow')) e.preventDefault(); touches.add(e.code); redessine(); } return; } if (e.code === 'Escape') return povOff(); if (e.code === 'Space') { e.preventDefault(); return $('#lire').click(); } if (/^(Key[WASD]|Arrow|Shift)/.test(e.code) && !e.ctrlKey) { e.preventDefault(); touches.add(e.code); redessine(); } });
 addEventListener('keyup', e => touches.delete(e.code)); addEventListener('blur', () => touches.clear());
+{ const el = $('#vcadre'), D = new Map(); let l = 0; const ec = () => { const [a, b] = [...D.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); }, fin = e => { D.delete(e.pointerId); l = 0; };
+  el.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') { D.set(e.pointerId, [e.clientX, e.clientY]); l = D.size === 2 ? ec() : 0; } });
+  el.addEventListener('pointermove', e => { if (!D.has(e.pointerId)) return; D.set(e.pointerId, [e.clientX, e.clientY]); if (D.size < 2) return; e.stopImmediatePropagation(); const n = ec(); if (l > 20 && n > 20) zoomVideo(n / l); l = n; }); el.addEventListener('pointerup', fin); el.addEventListener('pointercancel', fin); }
 for (const el of [ren.domElement, $('#vcadre')]) { let q = null, b = 0, droit = false; el.addEventListener('contextmenu', e => e.preventDefault());
-  el.addEventListener('pointerdown', e => { if (pov) { b = e.button ? 9 : 0; droit = e.button === 2 || e.shiftKey; q = [e.clientX, e.clientY]; pov.tire = true; el.setPointerCapture(e.pointerId); } });
-  el.addEventListener('pointermove', e => { if (!pov || !q) return; if (enHaut() && el === ren.domElement) { haut.touche = true; haut.az -= (e.clientX - q[0]) * -.005; haut.el = clamp(haut.el + (e.clientY - q[1]) * .004, .12, 1.5); q = [e.clientX, e.clientY]; redessine(); return; } b += Math.abs(e.clientX - q[0]) + Math.abs(e.clientY - q[1]); if (droit) { const g = pov.pousse ||= [0, 0]; g[0] += q[0] - e.clientX; g[1] += e.clientY - q[1]; q = [e.clientX, e.clientY]; redessine(); return; } pov.regarde = true; pov.lacet -= (e.clientX - q[0]) * .0032; pov.tang = clamp(pov.tang + (e.clientY - q[1]) * .0032, -1.45, 1.45); q = [e.clientX, e.clientY]; redessine(); });
+  el.addEventListener('pointerdown', e => { if (pov && !(enHaut() && el === ren.domElement)) { b = e.button ? 9 : 0; droit = e.button === 2 || e.shiftKey; q = [e.clientX, e.clientY]; pov.tire = true; el.setPointerCapture(e.pointerId); } });
+  el.addEventListener('pointermove', e => { if (!pov || !q) return; b += Math.abs(e.clientX - q[0]) + Math.abs(e.clientY - q[1]); if (droit) { const g = pov.pousse ||= [0, 0]; g[0] += q[0] - e.clientX; g[1] += e.clientY - q[1]; q = [e.clientX, e.clientY]; redessine(); return; } pov.regarde = true; const gl = .0032 * (duo ? Math.min(1.3, 1 / zoomV) : 1); pov.lacet -= (e.clientX - q[0]) * gl; pov.tang = clamp(pov.tang + (e.clientY - q[1]) * gl, -1.45, 1.45); q = [e.clientX, e.clientY]; redessine(); });
   const f = () => { q = null; if (pov) pov.tire = false; }; el.addEventListener('pointerup', () => { if (q && b < 5 && el.id === 'vcadre') $('#lire').click(); f(); }); el.addEventListener('pointercancel', f);
-  el.addEventListener('wheel', e => { if (enHaut() && el === ren.domElement) { haut.dv = clamp(haut.dv * Math.exp(Math.sign(e.deltaY) * .22), 120, 15000); redessine(); return; } if (pov) povVitesse(pov.v - Math.sign(e.deltaY)); }, { passive: true }); }
+  el.addEventListener('wheel', e => { if (enHaut() && el === ren.domElement) return; if (duo) return zoomVideo(Math.exp(-clamp(e.deltaMode ? Math.sign(e.deltaY) * 100 : e.deltaY, -300, 300) * .0012)); if (pov) povVitesse(pov.v - Math.sign(e.deltaY)); }, { passive: true }); }
 function arretMarche() { if (marche) { marche = null; ctl.enabled = true; $('#lire').textContent = '▶'; } }
 function poseMarche() { const p = surVoie(posS), av = surVoie(Math.min(LON, posS + 45)), ar = surVoie(Math.max(0, posS - 16)); const q = ar.clone(); q.y = Math.max(ar.y, p.y, sol(ar.x, ar.z)) + 6.5;
   if (posS + 45 > LON) av.copy(p).add(p.clone().sub(ar).setY(0)); av.y += 1.5; const k = marche.k; marche.k = Math.min(1, k + .03); cam.position.lerp(q, k < 1 ? .12 : .1); ctl.target.lerp(av, k < 1 ? .12 : .07); cam.lookAt(ctl.target); }
@@ -374,7 +382,7 @@ $('#bnoms').onchange = e => { noms = e.target.checked; redessine(); };
 $('#hh').oninput = e => soleil(+e.target.value);
 
 // ---------- boucle : on ne dessine que si quelque chose bouge ----------
-const taille = () => { const [w, h] = dims(); if (duo) cam.fov = enHaut() ? 42 : FOVV(); const pres = pov && !enHaut(); finesse = petit ? 1.3 : pres ? 3.6 : 2.3; if (pov) lift.value = pres ? -.75 : 0; ren.setPixelRatio(nettete(pres)); ren.setSize(w, h, false); Object.assign(ren.domElement.style, { width: w + 'px', height: h + 'px' }); if (MISE.rect) { const [x, y] = MISE.rect(duo); Object.assign(ren.domElement.style, { left: x + 'px', top: y + 'px' }); $('#etiq').style.transform = `translate(${x}px,${y}px)`; } cam.aspect = w / h;
+const taille = () => { const [w, h] = dims(); if (duo) cam.fov = enHaut() ? 48 : FOVV(); const pres = pov && !enHaut(); finesse = petit ? 1.3 : pres ? 3.6 : 2.3; if (pov) lift.value = pres ? -.75 : 0; ren.setPixelRatio(nettete(pres)); ren.setSize(w, h, false); Object.assign(ren.domElement.style, { width: w + 'px', height: h + 'px' }); if (MISE.rect) { const [x, y] = MISE.rect(duo); Object.assign(ren.domElement.style, { left: x + 'px', top: y + 'px' }); $('#etiq').style.transform = `translate(${x}px,${y}px)`; } cam.aspect = w / h;
   // décale le centre optique vers la zone libre entre les panneaux
   if (MISE.rect) cam.setViewOffset(w, h, 0, MISE.dy, w, h); else if (pov) cam.setViewOffset(w, h, 0, duo && petit ? 0 : 40, w, h); else if (petit) cam.setViewOffset(w, h, 0, document.body.classList.contains('det') ? h * .28 : 50, w, h); else cam.setViewOffset(w, h, document.body.classList.contains('det') ? 175 : 0, 38, w, h);
   cam.updateProjectionMatrix(); ecran.value.set(w, h); if (duo) agrandi(); profil(); redessine(); }; addEventListener('resize', taille);
@@ -464,11 +472,11 @@ let tAv = performance.now();
 function boucle(t) {
   requestAnimationFrame(boucle); for (let k = tours.length > 60 ? 4 : 2; k-- && tours.length;) tours.shift()(); const dt = Math.min(.1, (t - tAv) / 1000); tAv = t;
   if (vol) { const k = clamp((t - vol.t0) / vol.t, 0, 1), e = smooth(smooth(k)); cam.position.lerpVectors(vol.a, vol.b, e); cam.position.y += Math.sin(Math.PI * e) * vol.arc; ctl.target.lerpVectors(vol.ca, vol.cb, e); if (k >= 1) vol = null; redessine(); }
-  if (marche) { posS += dt * 28 * VT; if (posS >= LON) { posS = LON; poseMarche(); arretMarche(); } else poseMarche(); majInfo(); } else if (pov) { povPas(dt); if (enHaut()) camHaut(dt); } else if (!vol) ctl.update(dt, touches); else cam.lookAt(ctl.target);
+  if (marche) { posS += dt * 28 * VT; if (posS >= LON) { posS = LON; poseMarche(); arretMarche(); } else poseMarche(); majInfo(); } else if (pov) { const dh = enHaut(), o = cam.position.clone(), oq = cam.quaternion.clone(); if (ctl.enabled !== dh) { ctl.enabled = dh; ctl.doigts.clear(); ctl.mode = null; ctl.reste = 0; ren.domElement.style.cursor = ''; } if (duo && !dh) cam.fov = FOVV(); povPas(dt); if (dh) { cam.position.copy(o); cam.quaternion.copy(oq); camHaut(dt); } } else if (!vol) ctl.update(dt, touches); else cam.lookAt(ctl.target);
   if (touches.size && pov || pov?.auto) redessine();
   if (sale <= 0 && !file.length && !actifs) return; sale--;
-  const g = sol(cam.position.x, cam.position.z) + (marche ? 3 : 2); if (!pov && cam.position.y < g) { cam.position.y = g; cam.lookAt(ctl.target); }
-  cam.near = enHaut() ? clamp(haut.d * .02, .5, 60) : pov ? .3 : clamp(ctl.proche() * .3, .3, 60); cam.updateProjectionMatrix(); ciel.position.copy(cam.position);
+  const g = sol(cam.position.x, cam.position.z) + (marche ? 3 : 2); if ((!pov || enHaut()) && cam.position.y < g) { cam.position.y = g; cam.lookAt(ctl.target); }
+  cam.near = pov && !enHaut() ? .3 : clamp(ctl.proche() * .3, .3, 60); cam.updateProjectionMatrix(); ciel.position.copy(cam.position);
   const dh = cone.visible = enHaut(), p = dh ? new THREE.Vector3(pov.x, pov.y, pov.z) : surVoie(posS); grimpeur.position.copy(p); grimpeur.position.y += 1.5; grimpeur.scale.setScalar(Math.max(.8, cam.position.distanceTo(p) * (dh ? .011 : .006))); grimpeur.visible = !marche && (!pov || dh);
   majTuiles(); ombresNettes(cam.position.y - sol(cam.position.x, cam.position.z), scene.children.filter(o => o.renderOrder || o === grimpeur)); ren.render(scene, cam); majEtiq(); MISE.trame?.();
 }
