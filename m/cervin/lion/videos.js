@@ -11,5 +11,5 @@ export const VIDEOS = {
   linceul: [[V, 765, 830, 'Vers le Linceul', v]],
   tyndall: [[V, 830, 925, 'L\'arête vers le Pic Tyndall', v]],
   jordan: [[V, 925, 1000, 'L\'échelle Jordan et la corde Pirovano', v]],
-  sommet: [[V, 1000, 1034, 'Au sommet', v]]
+  sommet: [['MhzDtnBwZI0', 0, 307, 'Du sommet italien au sommet suisse', 'Mise en ligne en août 2022'], [V, 1000, 1034, 'Au sommet', v]]
 };
