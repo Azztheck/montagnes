@@ -48,7 +48,7 @@ label.ch{display:flex;gap:9px;padding:4px 0;cursor:pointer;align-items:flex-star
  #video{left:0;top:42vh}.duo .leg{max-width:calc(100vw - 28px);display:none!important}#vcadre{aspect-ratio:16/9;flex:none}#vtxt{padding:8px 14px 4px}.duo #pcroix{bottom:calc(58vh + 10px)}.duo #paide,#paide{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
-<link rel="stylesheet" href="ui/topo.css?v=32"></head><body>
+<link rel="stylesheet" href="ui/topo.css?v=33"></head><body>
 <canvas id="vue"></canvas><div id="etiq"></div>
 <nav id="liste" aria-label="Passages" hidden></nav>
 <div id="reglages" hidden>
@@ -70,7 +70,7 @@ label.ch{display:flex;gap:9px;padding:4px 0;cursor:pointer;align-items:flex-star
 // choix du sommet, de la voie et de la saison : ?m=cervin&v=lion&s=ete ; chaque voie a son dossier m/<sommet>/<voie>/
 (function () {
   var L = { montblanc: { nom: 'Mont-Blanc', v: { gouter: 'Voie du Goûter', gonella: 'Voie normale italienne (Gonella)', miage: 'Traversée Miage - Bionnassay', innominata: "Arête de l\'Innominata", brenva: 'Éperon de la Brenva', troismonts: 'Les 3 Monts (Aiguille du Midi)', grandsmulets: 'Voie des Grands Mulets' }, s: ['hiver'], vs: { gonella: ['ete', 'printemps'], miage: ['ete'], innominata: ['ete'], brenva: ['printemps', 'ete'], troismonts: ['ete', 'printemps'], grandsmulets: ['printemps'] }, d: { base: '/montagnes-montblanc/' } }, cervin: { nom: 'Cervin', v: { lion: 'Arête du Lion (Breuil)', hornli: 'Arête du Hörnli (Zermatt)' }, s: ['ete', 'hiver'] } };
-  var q = new URLSearchParams(location.search), m = L[q.get('m')] ? q.get('m') : 'montblanc', v = L[m].v[q.get('v')] ? q.get('v') : Object.keys(L[m].v)[0], SS = (L[m].vs && L[m].vs[v]) || L[m].s, s = SS.indexOf(q.get('s')) >= 0 ? q.get('s') : SS[0], k = '?v=32';
+  var q = new URLSearchParams(location.search), m = L[q.get('m')] ? q.get('m') : 'montblanc', v = L[m].v[q.get('v')] ? q.get('v') : Object.keys(L[m].v)[0], SS = (L[m].vs && L[m].vs[v]) || L[m].s, s = SS.indexOf(q.get('s')) >= 0 ? q.get('s') : SS[0], k = '?v=33';
   window.LISTE = L; window.SAISONS = SS; window.MASSIF = m; window.VOIE = v; window.SAISON = s; window.MB = 'm/' + m + '/'; window.VB = window.MB + v + '/';
   // données lourdes (tuiles, ombres, pentes) : en ligne, le Mont-Blanc les lit dans son propre site (même domaine), pour ne pas les copier
   var enLigne = /github\.io$/.test(location.hostname), D = L[m].d && enLigne ? L[m].d : null; window.MD = D ? D.base : window.MB; window.SOLEIL = D && D.soleil ? D.soleil[s] : 'soleil_' + s;

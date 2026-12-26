@@ -1,6 +1,6 @@
 import { onglet as horaire } from 'v/horaire';
 import { onglet as meteo } from 'm/meteo';
-import topo from './ui/topo.js?v=32';
+import topo from './ui/topo.js?v=33';
 import { refuges } from 'm/refuges';
 import { corrige } from 'detail';
 import { autres } from 'histo';
@@ -131,6 +131,23 @@ const uvs = (() => { const a = new Float32Array((NV * NV + 4 * NV) * 2); let k =
   for (let i = 0; i < NV; i++) p(i, 0); for (let i = 0; i < NV; i++) p(i, N); for (let i = 0; i < NV; i++) p(0, i); for (let i = 0; i < NV; i++) p(N, i);
   return new THREE.BufferAttribute(a, 2); })();
 const tours = []; const cache = new Map(); let actifs = 0, image = 0; const file = [];
+// pylônes, câbles et erreurs de mesure du relief source : ce qui dépasse de plus de 14 m et fait moins de 9 m de large (ouverture : érosion puis dilatation)
+function fenetre(a, W, R, min) {
+  const H = a.length / W, t = new Uint16Array(a.length), o = new Uint16Array(a.length);
+  for (let j = 0, q = 0; j < H; j++) for (let i = 0; i < W; i++, q++) { let v = a[q]; for (let d = Math.max(-R, -i), f = Math.min(R, W - 1 - i); d <= f; d++) { const e = a[q + d]; if (min ? e < v : e > v) v = e; } t[q] = v; }
+  for (let j = 0, q = 0; j < H; j++) for (let i = 0; i < W; i++, q++) { let v = t[q]; for (let d = Math.max(-R, -j), f = Math.min(R, H - 1 - j); d <= f; d++) { const e = t[q + d * W]; if (min ? e < v : e > v) v = e; } o[q] = v; }
+  return o;
+}
+function epointe(h, W, sc, r) {
+  const R = Math.max(1, Math.round(4 / r)), seuil = Math.max(14, 3 * r) / sc, o = fenetre(fenetre(h, W, R, true), W, R, false);
+  const m = new Uint16Array(h.length); let vu = false;
+  for (let q = 0; q < h.length; q++) if (h[q] - o[q] > seuil) { m[q] = 1; vu = true; }
+  if (!vu) return;
+  const G = Math.max(1, Math.round(8 / r)), z = fenetre(m, W, Math.max(1, Math.round(6 / r)), false), b = fenetre(fenetre(h, W, G, true), W, G, false); // le pic et son pied
+  for (let q = 0; q < h.length; q++) if (z[q]) h[q] = b[q];
+  const H = h.length / W, c = h.slice(), pa = Math.max(1, G >> 2); // moyenne autour, sinon l'ouverture laisse des marches carrées
+  for (let j = 0, q = 0; j < H; j++) for (let i = 0; i < W; i++, q++) if (z[q]) { let t = 0, n = 0; for (let y = -G; y <= G; y += pa) for (let x = -G; x <= G; x += pa) { const u = i + x, v = j + y; if (u >= 0 && v >= 0 && u < W && v < H) { t += c[v * W + u]; n++; } } h[q] = t / n; }
+}
 class Tuile {
   constructor(l, i, j) {
     this.l = l; this.i = i; this.j = j; this.k = `${l}_${i}_${j}`; this.c = S / 2 ** l; [this.zm, this.sc, this.zM] = T.t[this.k];
@@ -142,6 +159,7 @@ class Tuile {
     const [b, im] = await Promise.all([fetch(`${MD}tuiles/${this.k}.bin?v=12`).then(r => r.arrayBuffer()), fetch(`${MD}tuiles/${this.k}.jpg`).then(r => r.blob()).then(b => createImageBitmap(b, { imageOrientation: 'flipY' }))]);
     await new Promise(f => tours.push(f)); // 2 tuiles prêtes par image, pour éviter les à-coups
     const h = new Uint16Array(b), W = N + 3, sc = this.sc, r = this.c / N, nb = NV * NV, P = new Float32Array((nb + 4 * NV) * 3), M = new Int16Array((nb + 4 * NV) * 4);
+    epointe(h, W, sc, r);
     for (let j = 0, k = 0; j < NV; j++) for (let i = 0; i < NV; i++, k++) {
       const q = (j + 1) * W + i + 1; P[3 * k] = i * r; P[3 * k + 1] = h[q] * sc; P[3 * k + 2] = -j * r;
       const nx = (h[q - 1] - h[q + 1]) * sc, nz = (h[q + W] - h[q - W]) * sc, ny = 2 * r, L = 32767 / Math.hypot(nx, ny, nz); M[4 * k] = nx * L; M[4 * k + 1] = ny * L; M[4 * k + 2] = nz * L;
@@ -257,6 +275,7 @@ function soleil(m) {
 
 // ---------- la voie ----------
 const lift = { value: 0 }, accid = { value: 0 };
+V.pts.forEach((p, i) => { const a = V.pts[i - 1], b = V.pts[i + 1]; if (a && b && p[2] - Math.max(a[2], b[2]) > 8) p[2] = (a[2] + b[2]) / 2; }); // même défaut que epointe()
 const PTS = V.pts.map(p => new THREE.Vector3(PX(p), p[2], PZ(p))), LON = (PTS.length - 1) * V.pas;
 const RESTE = []; const surVoie = s => { const k = clamp(s / V.pas, 0, PTS.length - 1.001), i = k | 0; return PTS[i].clone().lerp(PTS[i + 1], k - i); };
 { const n = PTS.length, P = new Float32Array(n * 6), A = new Float32Array(n * 6), B = new Float32Array(n * 6), C = new Float32Array(n * 2), Q = new Float32Array(n * 6), ix = [];
