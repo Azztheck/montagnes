@@ -1,8 +1,8 @@
 // Vidéos 360 par passage : [YouTube, début, fin, titre, quand]. Calage dans pistes360.js (positions estimées)
-const V = 'vm3FqQhwmmM', v = 'Mise en ligne en février 2019, en été';
+const V = 'vm3FqQhwmmM', v = 'Mise en ligne en février 2019, en été', B = 'Hd8hQXilE6A', b = 'Mise en ligne en janvier 2019, en été';
 export const VIDEOS = {
-  breuil: [[V, 0, 60, 'Le départ au village', v]],
-  orionde: [[V, 200, 285, 'Le sentier vers l\'Oriondé', v]],
+  breuil: [[V, 0, 60, 'Le départ au village', v], [B, 0, 130, 'La piste au-dessus de Cervinia', b]],
+  orionde: [[V, 200, 285, 'Le sentier vers l\'Oriondé', v], [B, 440, 640, 'Les derniers lacets et le refuge Oriondé', b]],
   croce: [[V, 285, 400, 'Les gradins après la croix', v]],
   traversee: [[V, 400, 520, 'Le plateau et les névés sous la Testa del Leone', v]],
   col: [[V, 520, 600, 'La montée au col du Lion', v]],
