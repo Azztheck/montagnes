@@ -1,6 +1,6 @@
 import { onglet as horaire } from 'v/horaire';
 import { onglet as meteo } from 'm/meteo';
-import topo from './ui/topo.js?v=18';
+import topo from './ui/topo.js?v=19';
 import { refuges } from 'm/refuges';
 import * as THREE from 'three';
 import { Nav } from './nav.js';
@@ -21,7 +21,7 @@ const smooth = t => t * t * (3 - 2 * t), clamp = (v, a, b) => Math.min(b, Math.m
 
 const ren = new THREE.WebGLRenderer({ canvas: $('#vue'), antialias: true });
 ren.setPixelRatio(Math.min(devicePixelRatio, petit ? 1.5 : 1.25));
-const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(48, 1, 1, 40000);
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(48, 1, 1, 75000);
 let sale = 3; const redessine = (n = 3) => { sale = Math.max(sale, n); };
 const ctl = new Nav(cam, ren.domElement, (x, z) => Math.max(sol(x, z), bati?.userData.toit(x, z) || 0), () => redessine(), S); let bati = null;
 
@@ -172,6 +172,21 @@ const ciel = new THREE.Mesh(new THREE.SphereGeometry(20000, 32, 20), new THREE.S
   vertexShader: `varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
   fragmentShader: `uniform vec3 haut,brume,solC,sol;varying vec3 d;vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}void main(){vec3 n=normalize(d);vec3 c=mix(brume,haut,pow(clamp(n.y*2.2+.04,0.,1.),.55));float s=max(dot(n,sol),0.);c+=solC*(pow(s,900.)*3.+pow(s,12.)*.08);gl_FragColor=vec4(pow(aces(c),vec3(1./2.2)),1.);}` }));
 ciel.frustumCulled = false; ciel.renderOrder = -1; scene.add(ciel);
+// ---------- montagnes du fond, 7 à 66 km (Copernicus 30 m, scripts/lointain.py) ----------
+fetch(MD + 'lointain.bin').then(r => r.ok ? r.arrayBuffer() : null).then(buf => {
+  if (!buf) return; const H = new Int16Array(buf), NR = 170, NA = 1440, pa = petit ? 2 : 1, na = NA / pa, P = new Float32Array(NR * na * 3), I = new Uint32Array((NR - 1) * na * 6); let k = 0;
+  for (let i = 0; i < NR; i++) for (let j = 0; j < na; j++) { const r = 7600 * Math.pow(66000 / 7600, i / (NR - 1)), a = j / na * 2 * Math.PI, o = (i * na + j) * 3; P[o] = Math.sin(a) * r; P[o + 1] = H[i * NA + j * pa]; P[o + 2] = -Math.cos(a) * r; }
+  for (let i = 0; i < NR - 1; i++) for (let j = 0; j < na; j++) { const a = i * na + j, b = i * na + (j + 1) % na, c = a + na, d = b + na; I[k++] = a; I[k++] = b; I[k++] = c; I[k++] = b; I[k++] = d; I[k++] = c; }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setIndex(new THREE.BufferAttribute(I, 1)); g.computeVertexNormals();
+  const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { ...U, neige: { value: window.SAISON === 'ete' ? 3050 : window.SAISON === 'printemps' ? 2100 : 1300 } }, vertexShader: `varying vec3 vP,vN;void main(){vP=position;vN=normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader: `precision highp float;uniform vec3 sol,solC,amb,brume;uniform float neige;varying vec3 vP,vN;${BRUIT}
+vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
+void main(){if(max(abs(vP.x),abs(vP.z))<${(S / 2 - 12).toFixed(1)})discard;vec3 n=normalize(vN);if(n.y<0.)n=-n;float z=vP.y,b=bruit(vP.xz*.004)*.6+bruit(vP.xz*.016)*.4;
+ vec3 c=mix(vec3(.10,.15,.07),vec3(.20,.22,.11),smoothstep(1700.,2200.,z+b*300.));c=mix(c,vec3(.24,.225,.20),max(smoothstep(2300.,2800.,z+b*300.),smoothstep(.80,.62,n.y)));
+ c=mix(c,vec3(.86,.89,.94),smoothstep(-120.,260.,z-neige+(b-.5)*700.-n.z*180.)*smoothstep(.42,.68,n.y+b*.12));
+ c*=solC*max(dot(n,sol),0.)+amb*(.6+.4*n.y);float d=distance(cameraPosition,vP);c=mix(c,brume,1.-exp(-d/42000.));gl_FragColor=vec4(pow(aces(c),vec3(1./2.2)),1.);}` }));
+  m.frustumCulled = false; scene.add(m); redessine();
+});
 const charg = new THREE.TextureLoader(), omb = new Map();
 const tex = (u, mip) => { const t = charg.load(u, () => redessine()); t.generateMipmaps = !!mip; t.minFilter = mip ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter; t.format = THREE.RedFormat; return t; };
 const ombre = m => { if (!omb.has(m)) omb.set(m, tex(`${MD}${window.SOLEIL}/${m}.jpg`)); return omb.get(m); };
