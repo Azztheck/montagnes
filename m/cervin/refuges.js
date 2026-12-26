@@ -25,7 +25,7 @@ void main(){vec3 n=normalize(vN);float u=vA.x,h=vA.y,L=vA.z,d=distance(cameraPos
  else if(t==12){vec2 q=mat2(.777,-.629,.629,.777)*vA.xy;vec3 pn=vec3(.045,.07,.13)*(.85+.3*h1(floor(q/vec2(1.05,1.7))));c=pn*(1.-.5*max(tr(q.x/1.05,.025),tr(q.y/1.7,.025)));c=mix(c,vec3(.74,.785,.85)*.88,hiver*.85);br=.35*(1.-hiver);}
  else if(t==13){c=MET*vec3(1.,1.04,1.02)*(.9+.12*h1(vec2(floor(u/.9),floor(h/2.1))))*(1.-.3*tr(u/.9,.018));float w=bo(mod(u,3.),.9,1.9)*bo(h,1.,2.),w2=bo(h,1.7,99.);c=mix(c,VIT,w*step(1.,u)*step(u,L-1.));br=w;}
  else if(t==14){vec2 q=vA.xy/vec2(.55,.3);q.x+=.5*mod(floor(q.y),2.);c=vec3(.5,.46,.40)*(.7+.5*h1(floor(q)))*(1.-.4*max(tr(q.x+.5,.05),tr(q.y+.5,.08)));float ok=step(1.1,u)*step(u,L-1.1)*step(.7,h)*step(h,6.4);float f=bo(mod(u,2.6),.65,1.95)*bo(mod(h-.9,3.),.15,1.6)*ok,w=bo(mod(u,2.6),.78,1.82)*bo(mod(h-.9,3.),.27,1.48)*ok;c=mix(c,vec3(.55,.5,.42),f);c=mix(c,VIT,w);br=w;}
- else if(t==16){c=bois(vA.xy)*1.1;float w=bo(u,L*.5-.45,L*.5+.45)*bo(h,.7,1.5)*step(3.,L),w2=bo(u,L*.5-.8,L*.5+.8)*bo(h,.55,1.65)*step(3.,L);c=mix(c,vec3(.30,.20,.12),w2);c=mix(c,VIT,w);br=w;c=mix(c,BET*.8,bo(h,3.,99.));}
+ else if(t==16){c=bois(vA.xy)*1.1;float w=bo(u,L*.5-.45,L*.5+.45)*bo(h,1.7,2.6)*step(3.,L),w2=bo(u,L*.5-.8,L*.5+.8)*bo(h,1.55,2.75)*step(3.,L);c=mix(c,vec3(.30,.20,.12),w2);c=mix(c,VIT,w);br=w;c=mix(c,BET*.8,bo(h,4.3,99.));}
  else if(t==15){c=mix(vec3(.14,.095,.075)*(1.-.22*tr(u/.5,.04)),vec3(.74,.785,.85)*.88,hiver);}
  else if(t==6)c=vec3(.05);
  else if(t==9){c=bois(vA.xy);float g=mod(u,1.9);float w=bo(g,.25,1.65)*bo(h,.6,2.2);c=mix(c,VIT,w);br=w;c=mix(c,BET,bo(h,3.,99.));}
