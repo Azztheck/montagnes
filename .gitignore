@@ -1,7 +1,11 @@
-# Données lourdes du Mont-Blanc : en ligne, lues depuis le site mont-blanc-hiver (même domaine)
+# Données lourdes du Mont-Blanc : en ligne, lues depuis le dépôt Azztheck/montagnes-montblanc (même compte github.io)
 m/montblanc/tuiles/
 m/montblanc/soleil_hiver/
 m/montblanc/pente.jpg
 m/montblanc/tuiles.json
 # Vidéos 360 téléchargées : version locale seulement (lien vers H:), jamais en ligne
 vloc
+m/montblanc/soleil_ete/
+m/montblanc/soleil_printemps/
+m/montblanc/tuiles_new/
+m/montblanc/tuiles_new.json
