@@ -1,6 +1,6 @@
 import { onglet as horaire } from 'v/horaire';
 import { onglet as meteo } from 'm/meteo';
-import topo from './ui/topo.js?v=28';
+import topo from './ui/topo.js?v=29';
 import { refuges } from 'm/refuges';
 import { corrige } from 'detail';
 import { autres } from 'histo';
@@ -480,10 +480,11 @@ function suis360(dt) { const t = ytTemps(), L = P360[yt.id], k = plan360(yt.id, 
   if (!pov.regarde) { pov.lacet += court(dir - pov.lacet) * (1 - Math.exp(-dt * 1.5)); pov.tang += (0 - pov.tang) * f; } tourne(t);
   let i = 0; PASSAGES.forEach((q, j) => { if (q.s <= posS + 60) i = j; }); courant = i; panneau(); majInfo(); }
 // ---------- le tracé dessiné sur la vidéo : même caméra que la 3D, seulement ce que le relief ne cache pas ----------
+const TRACE_VIDEO = false; // coupé le 26/12 à la demande de Noé : pas assez juste, voir PLAN_RACCORD.md
 const VU360 = P3.VU360 || {}, tv = document.createElement('canvas'), cv = new THREE.PerspectiveCamera(70, 1, .5, 5000); tv.id = 'trace'; $('#video').append(tv);
 const vraiPlan = (id, t) => { const p = P360[id]?.[plan360(id, t)]; return p && VU360[id]?.[p.d] ? p : null; };
 function traceVideo() {
-  const t = ytTemps(), p = duo && yt.vu && yt.etat !== -1 && yt.etat !== 3 && !$('#vbloc') && vraiPlan(yt.id, t), g = tv.getContext('2d'); if (!p || !pov) { if (tv.width) tv.width = 0; return; }
+  const t = ytTemps(), p = TRACE_VIDEO && duo && yt.vu && yt.etat !== -1 && yt.etat !== 3 && !$('#vbloc') && vraiPlan(yt.id, t), g = tv.getContext('2d'); if (!p || !pov) { if (tv.width) tv.width = 0; return; }
   const c = $('#vcadre'), w = c.clientWidth, h = c.clientHeight, dp = Math.min(2, devicePixelRatio), o = lieu360(yt.id, p, t); if (tv.width !== Math.round(w * dp) || tv.height !== Math.round(h * dp)) { tv.width = w * dp; tv.height = h * dp; tv.style.width = w + 'px'; tv.style.height = h + 'px'; } tv.style.left = c.offsetLeft + 'px'; tv.style.top = c.offsetTop + 'px';
   g.setTransform(dp, 0, 0, dp, 0, 0); g.clearRect(0, 0, w, h); const L = champVideo(), ta = Math.tan(L * RAD / 2), a = w / h, C = Math.cos(pov.tang);
   cv.aspect = a; cv.fov = 2 * Math.atan(a >= 1 ? ta / a : ta) / RAD; cv.position.set(o.x, o.y, o.z); cv.lookAt(o.x + Math.sin(pov.lacet) * C, o.y + Math.sin(pov.tang), o.z - Math.cos(pov.lacet) * C); cv.updateProjectionMatrix(); cv.updateMatrixWorld();
