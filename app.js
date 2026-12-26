@@ -1,6 +1,6 @@
 import { onglet as horaire } from 'v/horaire';
 import { onglet as meteo } from 'm/meteo';
-import topo from './ui/topo.js?v=12';
+import topo from './ui/topo.js?v=15';
 import { refuges } from 'm/refuges';
 import * as THREE from 'three';
 import { Nav } from './nav.js';
@@ -224,6 +224,8 @@ function majEtiq() {
 
 // ---------- caméra ----------
 // MISE : prise pour les interfaces de ui/ (rect = place de la 3D, trame = appelée quand quelque chose change)
+// vitesse de lecture : vidéo 360, et avance automatique sans vidéo
+let VT = 1; const vitesse = v => { if (v) { VT = v; vtMet(); redessine(); } return VT; }, vtMax = () => VL || !duo ? 4 : 2; // YouTube s'arrête à 2
 const MISE = { rect: null, dy: 0, marge: 90, trame: null };
 let vol = null, courant = -1, posS = 0, duo = false; const touches = new Set();
 const dims = () => MISE.rect ? MISE.rect(duo).slice(2) : duo ? petit ? [innerWidth, Math.round(innerHeight * .42)] : [Math.round(innerWidth / 2), innerHeight] : [innerWidth, innerHeight];
@@ -244,7 +246,7 @@ function povPas(dt) {
   let bouge = false;
   if (voulu && (av || co || g || pov.auto)) prends(!pov.auto);
   if (synchro() && !(av || co || g)) { if (libre) tourne(ytTemps()); else if (tire) main = performance.now(); else if (performance.now() - main > 900) { if (main) { main = 0; ytDit('playVideo'); } if (yt.vu) suis360(dt); } }
-  if (pov.auto) { posS = Math.min(LON, posS + vit * dt); const p = surVoie(posS), a = surVoie(Math.min(LON, posS + 14)); pov.x = p.x; pov.z = p.z; if (posS < LON - 14) { let e = Math.atan2(a.x - p.x, -(a.z - p.z)) - pov.lacet; e = Math.atan2(Math.sin(e), Math.cos(e)); if (!pov.tire) pov.lacet += e * Math.min(1, dt * 1.6); } if (posS >= LON) { pov.auto = false; $('#lire').textContent = '▶'; } bouge = true; }
+  if (pov.auto) { posS = Math.min(LON, posS + vit * dt * VT); const p = surVoie(posS), a = surVoie(Math.min(LON, posS + 14)); pov.x = p.x; pov.z = p.z; if (posS < LON - 14) { let e = Math.atan2(a.x - p.x, -(a.z - p.z)) - pov.lacet; e = Math.atan2(Math.sin(e), Math.cos(e)); if (!pov.tire) pov.lacet += e * Math.min(1, dt * 1.6); } if (posS >= LON) { pov.auto = false; $('#lire').textContent = '▶'; } bouge = true; }
   else if (av || co || g) { const n = Math.hypot(av, co) || 1, u = g ? .012 / dt : 0, A = av / n + (g ? g[1] * u : 0), C = co / n + (g ? g[0] * u : 0), x0 = pov.x, z0 = pov.z, dx = Math.sin(pov.lacet) * A + Math.cos(pov.lacet) * C, dz = -Math.cos(pov.lacet) * A + Math.sin(pov.lacet) * C, b = S / 2 - 50; pov.x = clamp(pov.x + dx * vit * dt, -b, b); pov.z = clamp(pov.z + dz * vit * dt, -b, b); if (bati.userData.toit(pov.x, pov.z) && !bati.userData.toit(x0, z0)) { pov.x = x0; pov.z = z0; }
     let m = 1e18, j = 0; for (let i = 0; i < PTS.length; i++) { const d = (PTS[i].x - pov.x) ** 2 + (PTS[i].z - pov.z) ** 2; if (d < m) { m = d; j = i; } } posS = Math.min(LON, j * V.pas); pov.ecart = Math.sqrt(m); bouge = true; }
   const y = sol(pov.x, pov.z) + 1.75; if (pov.y === null) pov.y = y; const f = y - pov.y; pov.y = Math.max(y - .5, pov.y + f * Math.min(1, dt * 9)); if (Math.abs(f) > .01) redessine();
@@ -344,7 +346,8 @@ ctl.surDouble = p => { const d = cam.position.clone().sub(p), l = d.length(); if
 // ---------- POV à gauche, vidéo 360 à droite, seulement là où il y en a une ----------
 // voulu = le visiteur a demandé la vidéo ; duo = elle est affichée en ce moment
 let voulu = false, clip = null, yt = { id: null, t: 0, ts: 0, etat: -1, k: -1 }, main = 0, cherche0 = 0, libre = false; // libre : on marche, vidéo figée, la POV n'est pas ramenée ; main = dernier geste
-const synchro = () => duo && P360[yt.id], ytTemps = () => yt.t + (yt.etat === 1 ? Math.min(1.5, (performance.now() - yt.ts) / 1000) : 0);
+const synchro = () => duo && P360[yt.id], ytTemps = () => VL?.v.readyState ? VL.v.currentTime : yt.t + (yt.etat === 1 ? Math.min(1.5, (performance.now() - yt.ts) / 1000) * Math.min(VT, vtMax()) : 0);
+function vtMet() { const v = Math.min(VT, vtMax()); if (VL) VL.v.defaultPlaybackRate = VL.v.playbackRate = v; else if (yt.id) ytDit('setPlaybackRate', v); }
 // lecteur k fois plus grand que son cadre puis réduit : YouTube choisit la qualité d'après sa taille
 function agrandi() { const c = $('#vcadre'); c.style.setProperty('--k', clamp(Math.sqrt((petit ? 2.4e6 : 5.4e6) / Math.max(1, c.clientWidth * c.clientHeight)), 1, 5).toFixed(3)); };
 let son = false; const mettreSon = v => { son = v; ytDit(v ? 'unMute' : 'mute'); if (v) ytDit('setVolume', 80); };
@@ -360,14 +363,14 @@ function vlMonte(u, t) { vlStop(); const c = $('#vcadre'), v = document.createEl
   const etat = () => { if (VL !== o) return; yt.t = v.currentTime; yt.ts = performance.now(); yt.etat = v.ended ? 0 : v.paused ? 2 : 1; if (yt.etat === 1 && performance.now() - main > 800) libre = false; redessine(); };
   ['play', 'playing', 'pause', 'seeked', 'ended'].forEach(n => v.addEventListener(n, etat));
   v.addEventListener('timeupdate', () => { if (VL === o && performance.now() > (yt.saut || 0)) { yt.t = v.currentTime; yt.ts = performance.now(); } });
-  v.addEventListener('loadedmetadata', () => { v.currentTime = t; yt.vu = true; v.play().catch(() => { }); }, { once: true });
+  v.addEventListener('loadedmetadata', () => { v.currentTime = t; yt.vu = true; vtMet(); v.play().catch(() => { }); }, { once: true });
   // champ de YouTube = mesuré sur le grand côté
   const dessine = () => { if (VL !== o) return; requestAnimationFrame(dessine); const w = c.clientWidth, h = c.clientHeight; if (!w || !h) return; if (r.domElement.width !== Math.round(w * r.getPixelRatio())) r.setSize(w, h, false);
     const a = w / h, f = o.fov * RAD; cm.aspect = a; cm.fov = (a >= 1 ? 2 * Math.atan(Math.tan(f / 2) / a) : f) / RAD; cm.rotation.y = Math.PI / 2 - o.yaw * RAD; cm.rotation.x = o.pitch * RAD; cm.updateProjectionMatrix(); r.render(sc, cm); }; dessine(); }
 function vlDit(f, a) { const v = VL.v; if (f === 'playVideo') v.play().catch(() => { }); else if (f === 'pauseVideo') v.pause(); else if (f === 'seekTo') v.currentTime = a[0]; else if (f === 'mute') v.muted = true; else if (f === 'unMute') v.muted = false; else if (f === 'setVolume') v.volume = a[0] / 100; else if (f === 'setSphericalProperties') Object.assign(VL, { yaw: a[0].yaw, pitch: a[0].pitch, fov: a[0].fov }); }
 const ytDit = (func, ...args) => VL ? vlDit(func, args) : $('#vcadre iframe')?.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args }), '*');
 addEventListener('message', e => { const f = $('#vcadre iframe'); if (!f || e.source !== f.contentWindow || typeof e.data !== 'string') return; let d; try { d = JSON.parse(e.data); } catch { return; } const n = d.info; if (!n || typeof n !== 'object') return; yt.vu = true;
-  if (n.playerState !== undefined) { yt.t = ytTemps(); yt.ts = performance.now(); yt.etat = n.playerState; if (yt.etat > 0) $('#vbloc')?.remove(); if (yt.etat === 1 && performance.now() - main > 800) libre = false; } if (n.currentTime !== undefined && performance.now() > (yt.saut || 0)) { yt.t = n.currentTime; yt.ts = performance.now(); } redessine(); });
+  if (n.playerState !== undefined) { yt.t = ytTemps(); yt.ts = performance.now(); yt.etat = n.playerState; if (yt.etat > 0) $('#vbloc')?.remove(); if (yt.etat === 1) vtMet(); if (yt.etat === 1 && performance.now() - main > 800) libre = false; } if (n.currentTime !== undefined && performance.now() > (yt.saut || 0)) { yt.t = n.currentTime; yt.ts = performance.now(); } redessine(); });
 setInterval(() => { if (duo && yt.id && !yt.vu) $('#vcadre iframe')?.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), '*'); }, 250);
 function lance(id, t) { if (yt.id === id && yt.vu) { ytSaute(t); ytDit('playVideo'); return; } yt = { id, t, ts: performance.now(), etat: -1, k: -1 }; vise.a = null; son = false; if (pov) pov.regarde = false; agrandi();
   vlStop(); vloc(id).then(u => { if (yt.id !== id) return; if (u) { vlMonte(u, t); return; }
@@ -400,8 +403,8 @@ function prends(marche) { main = performance.now(); if (marche && duo) { libre =
 function etatPlan(sur) { const e = $('#vsync'); if (e) e.textContent = sur ? 'Même endroit que la 3D' : 'Endroit estimé'; }
 const CLIPS = Object.entries(VIDEOS).flatMap(([pass, l]) => l.map(c => ({ pass, id: c[0], d: c[1], f: c[2], titre: c[3], qui: c[4] })));
 function panneau() { const t = ytTemps(), dans = c => c.id === yt.id && t >= c.d - 1 && t < c.f, id = PASSAGES[Math.max(0, courant)].id; if (!clip || !dans(clip)) clip = CLIPS.find(c => dans(c) && c.pass === id) || CLIPS.find(dans); if (!clip || panneau.c === clip) return; panneau.c = clip; const l = CLIPS.filter(c => c.pass === clip.pass);
-  $('#vtxt').innerHTML = `<b>${clip.titre}</b><br><span id="vsync"></span><br>${clip.qui}. <a href="https://www.youtube.com/watch?v=${yt.id}&t=${t | 0}s" target="_blank" rel="noopener">YouTube</a>`; etatPlan(P360[yt.id][plan360(yt.id, t)].sur);
-  $('#vclips').innerHTML = l.length > 1 ? l.map((c, i) => `<button data-i="${i}" aria-pressed="${c === clip}">${c.titre}</button>`).join('') : ''; $$('#vclips button').forEach(b => b.onclick = () => joue(l[+b.dataset.i])); }
+  $('#vtxt').innerHTML = `<span id="vsync"></span> · <a title="${clip.titre.replace(/"/g, '&quot;')}. ${clip.qui}" href="https://www.youtube.com/watch?v=${yt.id}&t=${t | 0}s" target="_blank" rel="noopener">YouTube</a>`; etatPlan(P360[yt.id][plan360(yt.id, t)].sur);
+  $('#vclips').innerHTML = l.length > 1 ? l.map((c, i) => `<button data-i="${i}" aria-pressed="${c === clip}" title="${c.titre.replace(/"/g, '&quot;')}">${i + 1}</button>`).join('') : ''; $$('#vclips button').forEach(b => b.onclick = () => joue(l[+b.dataset.i])); }
 function joue(c) { main = 0; libre = false; clip = c; arretAuto(); montre(c.id, c.d); panneau(); }
 function montre(id, t) { libre = false; if (!duo) { duo = true; document.body.classList.add('duo'); $('#bvid').setAttribute('aria-pressed', true); taille(); } $('#lire').textContent = '▶'; lance(id, t); }
 function cache360() { if (!duo) return; duo = false; vlStop(); clip = panneau.c = null; $('#vcadre').innerHTML = $('#vclips').innerHTML = $('#vtxt').innerHTML = ''; yt = { id: null, t: 0, ts: 0, etat: -1, k: -1 }; libre = false; cam.fov = pov ? 66 : 48; document.body.classList.remove('duo'); $('#bvid').setAttribute('aria-pressed', false); taille(); }
@@ -413,12 +416,12 @@ function duoOn(id) { arretMarche(); voulu = true; main = performance.now(); if (
   const pres = Math.abs(posS - Math.min(LON, PASSAGES[Math.max(0, courant)].s)) < 80 && CLIPS.find(c => c.pass === PASSAGES[Math.max(0, courant)].id), o = proche(posS, 50); if (!pres && o) { main = 0; montre(o.id, o.t); panneau(); return; }
   const l = proche(posS, 1e5); joue(pres || CLIPS.find(c => c.id === l.id && l.t >= c.d && l.t < c.f)); }
 function duoOff() { cache360(); voulu = false; }
-$('#bvid').onclick = () => duo ? duoOff() : duoOn(courant < 0 ? 'couloir' : 0);
+$('#bvid').onclick = () => duo ? duoOff() : duoOn(courant < 0 ? (PASSAGES.find(p => p.id === 'couloir') || PASSAGES.find(p => CLIPS.some(c => c.pass === p.id)))?.id : 0);
 let tAv = performance.now();
 function boucle(t) {
   requestAnimationFrame(boucle); for (let k = tours.length > 60 ? 4 : 2; k-- && tours.length;) tours.shift()(); const dt = Math.min(.1, (t - tAv) / 1000); tAv = t;
   if (vol) { const k = clamp((t - vol.t0) / vol.t, 0, 1), e = smooth(smooth(k)); cam.position.lerpVectors(vol.a, vol.b, e); cam.position.y += Math.sin(Math.PI * e) * vol.arc; ctl.target.lerpVectors(vol.ca, vol.cb, e); if (k >= 1) vol = null; redessine(); }
-  if (marche) { posS += dt * 28; if (posS >= LON) { posS = LON; poseMarche(); arretMarche(); } else poseMarche(); majInfo(); } else if (pov) povPas(dt); else if (!vol) ctl.update(dt, touches); else cam.lookAt(ctl.target);
+  if (marche) { posS += dt * 28 * VT; if (posS >= LON) { posS = LON; poseMarche(); arretMarche(); } else poseMarche(); majInfo(); } else if (pov) povPas(dt); else if (!vol) ctl.update(dt, touches); else cam.lookAt(ctl.target);
   if (touches.size && pov || pov?.auto) redessine();
   if (sale <= 0 && !file.length && !actifs) return; sale--;
   const g = sol(cam.position.x, cam.position.z) + (marche ? 3 : 2); if (!pov && cam.position.y < g) { cam.position.y = g; cam.lookAt(ctl.target); }
@@ -441,7 +444,7 @@ window.__mb = { sauter, redessine, az360: () => P360[yt.id] ? a360(yt.id, ytTemp
     el.addEventListener('pointerup', e => { if (!e.isTrusted || !d || e.button !== 2) return; const court = Math.hypot(e.clientX - d[0], e.clientY - d[1]) < 5 && performance.now() - d[2] < 350; d = null; if (!court) return; tient = { e, el: el.id === 'etiq' ? ren.domElement : el }; document.body.classList.add('tient'); ev('pointerdown', e, tient.el); attend(); }); }
   addEventListener('pointerdown', e => e.isTrusted && lache(), true); addEventListener('pointermove', e => { if (!tient || !e.isTrusted) return; if (e.target !== tient.el) return lache(); tient.e = e; attend(); }, true); addEventListener('blur', lache); addEventListener('keydown', e => e.key === 'Escape' && lache()); }
 // ---------- interface (ui/topo.js) ----------
-topo({ pentes: V.pts.map(p => p[3]), MISE, son: mettreSon, P: PASSAGES, PTS, LON, pas: V.pas, temps, duree, va, ensemble, sauter, taille, redessine, onglet, details, duoOn, duoOff, povOn, videos: VIDEOS, vite: d => povVitesse(pov.v + d),
+topo({ vitesse, vtMax, pentes: V.pts.map(p => p[3]), MISE, son: mettreSon, P: PASSAGES, PTS, LON, pas: V.pas, temps, duree, va, ensemble, sauter, taille, redessine, onglet, details, duoOn, duoOff, povOn, videos: VIDEOS, vite: d => povVitesse(pov.v + d),
 
   fini: () => !$('#charge') || $('#charge').style.opacity === '0',
   etat: () => { const d = pov ? pov.lacet : Math.atan2(ctl.target.x - cam.position.x, -(ctl.target.z - cam.position.z)); return { i: courant, s: posS, alt: surVoie(posS).y, pente: V.pts[Math.min(PTS.length - 1, Math.round(posS / V.pas))][3], pov: !!pov, duo, auto: !!(marche || pov?.auto || duo && yt.etat === 1), az: ((d * 180 / Math.PI) % 360 + 360) % 360, kmh: pov ? VIT[pov.v] * 3.6 | 0 : 0, clip, son }; } });
