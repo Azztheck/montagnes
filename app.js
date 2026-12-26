@@ -1,16 +1,16 @@
 import { onglet as horaire } from 'v/horaire';
 import { onglet as meteo } from 'm/meteo';
-import topo from './ui/topo.js?v=20';
+import topo from './ui/topo.js?v=21';
 import { refuges } from 'm/refuges';
 import * as THREE from 'three';
 import { Nav } from './nav.js';
 import { VIDEOS } from 'v/videos';
-import { P360 } from 'v/pistes360';
+import * as P3 from 'v/pistes360';
 import { PASSAGES, MATOS } from 'v/passages';
 import { TECH, S as SRCT } from 'v/technique';
 import { ZONES, SRC } from 'v/accidents';
 import { CONF } from 'v/conf';
-const MB = window.MB, VB = window.VB, MD = window.MD;
+const P360 = P3.P360; const MB = window.MB, VB = window.VB, MD = window.MD;
 const $ = q => document.querySelector(q), $$ = q => [...document.querySelectorAll(q)];
 const [T, V] = await Promise.all([MD + 'tuiles.json?v=12', VB + 'voie.json?v=12'].map(f => fetch(f).then(r => r.json())));
 if (V.saisons) Object.assign(V, V.saisons[window.SAISON] || Object.values(V.saisons)[0]);
@@ -403,10 +403,12 @@ addEventListener('pointermove', () => { if (document.activeElement?.tagName === 
 function tourne(t) { if (!yt.vu) return; const n = performance.now(); if (n - vise.t < 45) return; const A3 = a360(yt.id, t), yaw = -court(pov.lacet - A3.az) / RAD, pitch = clamp(pov.tang / RAD, -89, 89), c = $('#vcadre'), fov = clamp(2 * Math.atan(Math.tan(cam.fov * RAD / 2) * Math.max(c.clientWidth, c.clientHeight) / Math.max(1, ren.domElement.clientHeight)) / RAD, 30, 120), T = new THREE.Quaternion().setFromEuler(new THREE.Euler(A3.pi, 0, A3.ro, 'XYZ')), q = new THREE.Euler().setFromQuaternion(T.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(pitch * RAD, yaw * RAD, 0, 'YXZ'))), 'YXZ'), cle = [q.y / RAD, q.x / RAD, q.z / RAD, fov].map(v => v.toFixed(1)).join();
   if (cle === vise.a && n - vise.t < 1500) return; vise.a = cle; vise.t = n; ytDit('setSphericalProperties', { yaw: (q.y / RAD + 360) % 360, pitch: q.x / RAD, roll: q.z / RAD, fov, enableOrientationSensor: false, monde: { yaw, pitch, T } }); }
 // la vidéo mène : la POV avance avec elle et regarde dans le sens de la marche tant qu'on ne tourne pas la vue
+// vrai lieu de tournage quand il s'écarte du tracé de la voie (scripts/calage360/lieu.py)
+function lieu360(id, p, t) { const L = P3.XY360?.[id]?.[p.d]; if (!L?.length) return null; let i = 0; while (i < L.length - 2 && L[i + 1][0] <= t) i++; const a = L[i], b = L[Math.min(i + 1, L.length - 1)], u = b[0] > a[0] ? clamp((t - a[0]) / (b[0] - a[0]), 0, 1) : 0; return { x: a[1] + (b[1] - a[1]) * u, z: a[2] + (b[2] - a[2]) * u }; }
 function suis360(dt) { const t = ytTemps(), L = P360[yt.id], k = plan360(yt.id, t), { p, s } = a360(yt.id, t), n = L[k + 1], neuf = k !== yt.k;
   if (yt.etat === 1 && t >= p.f - .5 && yt.fin !== k && (!n || Math.abs(n.k[0][1] - s) > 300)) { yt.fin = k; ytDit('pauseVideo'); return; } // la suite est filmée loin d'ici : on s'arrête, ▶ continue
   if (neuf) { yt.k = k; vise.a = null; etatPlan(p.sur); }
-  posS = s; const q = surVoie(s), a = surVoie(Math.min(LON, s + 20)), b = surVoie(Math.max(0, s - 20)), sens = p.sens < 0 ? -1 : 1, dir = Math.atan2((a.x - b.x) * sens, -(a.z - b.z) * sens), loin = Math.hypot(q.x - pov.x, q.z - pov.z), f = 1 - Math.exp(-dt * 5);
+  posS = s; const q = lieu360(yt.id, p, t) || surVoie(s), a = surVoie(Math.min(LON, s + 20)), b = surVoie(Math.max(0, s - 20)), sens = p.sens < 0 ? -1 : 1, dir = Math.atan2((a.x - b.x) * sens, -(a.z - b.z) * sens), loin = Math.hypot(q.x - pov.x, q.z - pov.z), f = 1 - Math.exp(-dt * 5);
   if (loin > 90) { pov.x = q.x; pov.z = q.z; pov.y = null; if (!pov.regarde) { pov.lacet = dir; pov.tang = 0; } } else { pov.x += (q.x - pov.x) * f; pov.z += (q.z - pov.z) * f; }
   if (!pov.regarde) { pov.lacet += court(dir - pov.lacet) * (1 - Math.exp(-dt * 1.5)); pov.tang += (0 - pov.tang) * f; } tourne(t);
   let i = 0; PASSAGES.forEach((q, j) => { if (q.s <= posS + 60) i = j; }); courant = i; panneau(); majInfo(); }
