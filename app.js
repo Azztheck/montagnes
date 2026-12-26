@@ -1,6 +1,6 @@
 import { onglet as horaire } from 'v/horaire';
 import { onglet as meteo } from 'm/meteo';
-import topo from './ui/topo.js?v=27';
+import topo from './ui/topo.js?v=28';
 import { refuges } from 'm/refuges';
 import { corrige } from 'detail';
 import { autres } from 'histo';
@@ -30,16 +30,20 @@ const ctl = new Nav(cam, ren.domElement, (x, z) => Math.max(sol(x, z), bati?.use
 // ---------- lumière et terrain ----------
 const vide = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); vide.needsUpdate = true;
 const U = { hiver: { value: 1 }, pentes: { value: 0 }, sol: { value: new THREE.Vector3() }, solC: { value: new THREE.Color() }, amb: { value: new THREE.Color() }, brume: { value: new THREE.Color() },
-  omA: { value: vide }, omB: { value: vide }, omK: { value: 0 }, pente: { value: vide }, sm: { value: null }, smM: { value: new THREE.Matrix4() }, smP: { value: new THREE.Vector4(0, 1, 0, 0) }, tRoche: { value: vide }, tNeige: { value: vide } };
+  omA: { value: vide }, omB: { value: vide }, omK: { value: 0 }, pente: { value: vide }, sm: { value: null }, smM: { value: new THREE.Matrix4() }, smP: { value: new THREE.Vector4(0, 1, 0, 0) }, tRoche: { value: vide }, tNeige: { value: vide }, tParoi: { value: vide }, tDalle: { value: vide }, masque: { value: vide }, masqueR: { value: new THREE.Vector4(1e9, 0, 1, 1) }, paroiOn: { value: new Float32Array(16) } };
 const BRUIT = `
 float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float bruit(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
 float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*abs(bruit(p)*2.-1.);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.52;}return s;}`;
-const VS = `varying vec3 vP,vN;varying vec2 vU;void main(){vU=uv;vN=normal;vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
-const FS = `precision highp float;uniform sampler2D map,omA,omB,pente,tRoche,tNeige;uniform highp sampler2D sm;uniform mat4 smM;uniform vec4 smP;uniform float hiver,pentes,omK;uniform vec3 sol,solC,amb,brume;varying vec3 vP,vN;varying vec2 vU;${BRUIT}
+const VS = `attribute float pa;varying float vA;varying vec3 vP,vN;varying vec2 vU;void main(){vA=pa;vU=uv;vN=normal;vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
+const TROU = `bool trou(){if(vA>.5)return false;vec2 q=vec2((vP.x-masqueR.x)/masqueR.z,1.-(vP.z-masqueR.y)/masqueR.w);if(q.x<0.||q.y<0.||q.x>1.||q.y>1.)return false;int k=int(texture2D(masque,q).r*255.+.5);return k>0&&k<=16&&paroiOn[k-1]>.5;}`;
+const FS = `precision highp float;uniform sampler2D map,omA,omB,pente,tRoche,tNeige;uniform highp sampler2D sm;uniform mat4 smM;uniform vec4 smP;uniform float hiver,pentes,omK;uniform vec3 sol,solC,amb,brume;varying vec3 vP,vN;varying vec2 vU;varying float vA;uniform sampler2D masque,tParoi,tDalle;uniform vec4 masqueR;uniform float paroiOn[16];${BRUIT}
+${TROU}
 vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
 void main(){
- vec3 n=normalize(vN),ph=texture2D(map,vU,1.6*(1.-smoothstep(12.,90.,distance(cameraPosition,vP)))).rgb;vec2 g=vec2(vP.x/${S.toFixed(1)}+.5,.5-vP.z/${S.toFixed(1)});
+ if(trou())discard;
+ vec3 n=normalize(vN);if(vA>.5&&!gl_FrontFacing)n=-n;vec3 ph=texture2D(map,vU,vA>.5?0.:1.6*(1.-smoothstep(12.,90.,distance(cameraPosition,vP)))).rgb;
+ float abrupt=vA>.5?1.-smoothstep(.45,.8,abs(n.y)):0.;vec2 g=vec2(vP.x/${S.toFixed(1)}+.5,.5-vP.z/${S.toFixed(1)});
  float d=distance(cameraPosition,vP),l=dot(ph,vec3(.3,.59,.11));
  float om=mix(texture2D(omA,g).r,texture2D(omB,g).r,omK);
  // ombres nettes autour de l'observateur
@@ -82,6 +86,21 @@ void main(){
  float raide=(1.-smoothstep(${(CONF.raide?.[0] ?? .3).toFixed(2)},${(CONF.raide?.[1] ?? .3).toFixed(2)}+.001,n.y))*${(CONF.raide ? 1 : 0).toFixed(1)};
  vec3 cR=vec3(.21,.185,.165)*(.7+.9*clR)*(.8+.2*(bruit(vP.xy*.07)+bruit(vP.zy*.07)))*lum;
  vec3 c=mix(mix(cP*${(CONF.photo ?? 1).toFixed(2)},cR,raide),mix(cH,cR,raide*.85),hiver);
+ if(vA>.5){ // paroi laser : schiste en strates, grain fin ; la photo ne donne que la neige et la teinte d'ensemble
+  vec3 flou=texture2D(map,vU,4.5).rgb;float lf=dot(flou,vec3(.3,.59,.11)),pr=1.-smoothstep(40.,160.,d);
+  vec3 w=pow(abs(n),vec3(6.));w/=w.x+w.y+w.z;vec3 b=vec3(0.);float gr=0.,som=0.,fis=1.,loin=smoothstep(60.,260.,d);
+  mat2 in1=mat2(.94,.342,-.342,.94);
+  for(int k=0;k<3;k++){ // 8 m (blocs), 2 m (dalles), 37 m (grandes masses, au loin)
+   float e=k==0?.123:k==1?.52:.027,f=k==0?1.:k==1?.55*pr:.35+.5*loin;if(f<.01)continue;
+   vec3 q=vP*e+float(k)*.41;vec2 ux=in1*q.zy,uy=q.xz,uz=in1*q.xy,xx=in1*dx.zy*e,xy=in1*dy.zy*e,yx=dx.xz*e,yy=dy.xz*e,zx=in1*dx.xy*e,zy=in1*dy.xy*e;vec3 A1,A2,A3;
+   if(k==1){A1=textureGrad(tDalle,ux,xx,xy).rgb;A2=textureGrad(tDalle,uy,yx,yy).rgb;A3=textureGrad(tDalle,uz,zx,zy).rgb;}else{A1=textureGrad(tParoi,ux,xx,xy).rgb;A2=textureGrad(tParoi,uy,yx,yy).rgb;A3=textureGrad(tParoi,uz,zx,zy).rgb;}
+   float cl=A1.b*w.x+A2.b*w.y+A3.b*w.z;gr+=f*cl;som+=f;fis*=mix(1.,smoothstep(.0,.55,cl),min(1.,f));A1.rg=(A1.rg*2.-1.)*in1;A2.rg=A2.rg*2.-1.;A3.rg=(A3.rg*2.-1.)*in1;b+=f*(w.x*vec3(0.,A1.g,A1.r)+w.y*vec3(A2.r,0.,A2.g)+w.z*vec3(A3.r,A3.g,0.));}
+  gr/=som;vec3 nr=normalize(n+b*1.7);float nl2=max(dot(nr,sol),0.),creux=fis*.78+.22;
+  vec3 ro=mix(vec3(.026,.028,.029),vec3(.158,.166,.164),smoothstep(.2,.85,gr))*mix(.78,1.22,smoothstep(.15,.6,lf));ro=mix(ro,ro*vec3(1.20,.97,.84),smoothstep(.5,.75,bruit(vP.xz*.09+vP.y*.08))*.7);ro=mix(ro,ro*vec3(.90,1.03,.95),smoothstep(.45,.75,bruit(vP.zy*.11))*.7);
+  float sn2=smoothstep(.60,.68,mix(l,lf,abrupt*.6)+(gr-.45)*.35-abrupt*.45)*smoothstep(-.04,.0,ph.b-ph.r+.03);
+  vec3 lr=solC*nl2*om+amb*(.55+.45*nr.y)+solC*.05*(1.-n.y)*max(sol.y,0.),ne=vec3(.60,.64,.70)*(solC*max(dot(nS,sol),0.)*om*.85+amb*(.7+.3*n.y))*(.85+.25*hN);
+  c=mix(mix(ro*creux*lr,ne,sn2),mix(ro*creux*lr,ne,max(sn2,smoothstep(.62,.76,n.y+(gr-.5)*.4))),hiver);
+ }
  float a=texture2D(pente,g).r*255./2.8;
  vec3 pc=a<35.?vec3(1.,.72,.05):a<40.?vec3(1.,.27,.02):a<45.?vec3(.85,.04,.035):vec3(.34,.06,.72);
  c=mix(c,pc*(.35+dot(lum,vec3(.3))),pentes*.62*step(30.,a));
@@ -149,7 +168,7 @@ function majTuiles() {
   const max = petit ? 130 : 420, L = [...cache.values()].filter(t => t.etat === 2);
   if (L.length > max) L.filter(t => t.vu < image && t.l > 2).sort((a, b) => a.vu - b.vu).slice(0, L.length - max).forEach(t => t.libere());
 }
-const SMN = petit ? 1024 : 3072, rt = new THREE.WebGLRenderTarget(SMN, SMN, { depthTexture: new THREE.DepthTexture(SMN, SMN, THREE.UnsignedIntType) }), lum = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 6000), noir = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide });
+const SMN = petit ? 1024 : 3072, rt = new THREE.WebGLRenderTarget(SMN, SMN, { depthTexture: new THREE.DepthTexture(SMN, SMN, THREE.UnsignedIntType) }), lum = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 6000), noir = new THREE.ShaderMaterial({ uniforms: U, vertexShader: VS, fragmentShader: `precision highp float;varying vec3 vP;varying float vA;uniform sampler2D masque;uniform vec4 masqueR;uniform float paroiOn[16];${TROU}void main(){if(trou())discard;gl_FragColor=vec4(0.);}`, colorWrite: false, side: THREE.DoubleSide });
 U.sm.value = rt.depthTexture;
 function ombresNettes(haut, autres) { // carte d'ombre centrée devant l'observateur
   if (haut > 900 || U.sol.value.y < .02) { U.smP.value.x = 0; return; }
@@ -161,6 +180,25 @@ function ombresNettes(haut, autres) { // carte d'ombre centrée devant l'observa
   scene.overrideMaterial = noir; U.sm.value = null; ren.setRenderTarget(rt); ren.clear(); ren.render(scene, lum); ren.setRenderTarget(null); scene.overrideMaterial = null; U.sm.value = rt.depthTexture;
   choisies.forEach((t, i) => t.mesh.visible = vus[i]); autres.forEach((o, i) => o.visible = av[i]);
 }
+// ---------- vraies parois depuis le nuage laser (scripts/laser/) : elles remplacent la nappe là où le masque le dit ----------
+let PAROIS = [], paroiD = petit ? 170 : 420;
+if (CONF.paroi) fetch(`${MB}paroi/${CONF.paroi}.json?v=1`).then(r => r.json()).then(async j => {
+  const im = await createImageBitmap(await (await fetch(`${MB}paroi/${CONF.paroi}.png?v=1`)).blob(), { imageOrientation: 'flipY', colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), tx = new THREE.Texture(im);
+  Object.assign(tx, { flipY: false, magFilter: THREE.NearestFilter, minFilter: THREE.NearestFilter, generateMipmaps: false, needsUpdate: true }); U.masque.value = tx; U.masqueR.value.set(...j.m);
+  const tl = new THREE.TextureLoader(); [['tParoi', 'paroi'], ['tDalle', 'dalle']].forEach(([u, f]) => tl.load(`${MB}paroi/${f}.webp?v=1`, x => { x.wrapS = x.wrapT = THREE.RepeatWrapping; x.anisotropy = 8; U[u].value = x; redessine(); }));
+  PAROIS = j.p.map((p, n) => ({ n, p, etat: 0, box: new THREE.Box3(new THREE.Vector3(p.b[0], p.b[1], p.b[2]), new THREE.Vector3(p.b[3], p.b[4], p.b[5])) })); redessine();
+}).catch(e => console.error('paroi', e));
+async function paroiCharge(o) {
+  o.etat = 1; const u = `${MB}paroi/${CONF.paroi}_${o.n}`, [b, im] = await Promise.all([fetch(u + '.bin?v=1').then(r => r.arrayBuffer()), fetch(u + '.jpg?v=1').then(r => r.blob()).then(b => createImageBitmap(b, { imageOrientation: 'flipY' }))]);
+  const [ax, ay, az, ex, ey, ez, nv, ni] = new Float32Array(b, 0, 8), q = new Uint16Array(b, 32, nv * 3), t = new Uint8Array(b, 32 + nv * 6, ni * 3), P = new Float32Array(nv * 3), W = new Float32Array(nv * 2), A = new Uint8Array(nv).fill(255), I = new Uint32Array(ni), r = o.p;
+  for (let i = 0; i < nv; i++) { const x = ax + q[3 * i] * ex, z = az + q[3 * i + 2] * ez; P[3 * i] = x - ax; P[3 * i + 1] = q[3 * i + 1] * ey; P[3 * i + 2] = z - az; W[2 * i] = (x - r.x) / r.c; W[2 * i + 1] = 1 - (z - r.z) / r.c; }
+  for (let i = 0; i < ni; i++) I[i] = t[3 * i] | t[3 * i + 1] << 8 | t[3 * i + 2] << 16;
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.BufferAttribute(W, 2)); g.setAttribute('pa', new THREE.BufferAttribute(A, 1, true)); g.setIndex(new THREE.BufferAttribute(I, 1)); g.computeVertexNormals();
+  const tex = new THREE.Texture(im); Object.assign(tex, { flipY: false, anisotropy: 8, minFilter: THREE.LinearMipmapLinearFilter, needsUpdate: true, onUpdate: () => { im.close(); tex.onUpdate = null; } });
+  o.mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: { ...U, map: { value: tex } }, vertexShader: VS, fragmentShader: FS, side: THREE.DoubleSide })); o.mesh.position.set(ax, ay, az); o.mesh.visible = false; scene.add(o.mesh); o.etat = 2; redessine();
+}
+function majParois() { for (const o of PAROIS) { const d = o.box.distanceToPoint(cam.position); if (!o.etat && d < paroiD) paroiCharge(o).catch(e => { console.error('paroi', o.n, e); o.etat = 3; });
+  if (o.etat === 2) { if (d > paroiD * 2.2 && petit) { scene.remove(o.mesh); o.mesh.geometry.dispose(); o.mesh.material.uniforms.map.value.dispose(); o.mesh.material.dispose(); o.mesh = null; o.etat = 0; U.paroiOn.value[o.n] = 0; continue; } const v = d < paroiD * 1.6; o.mesh.visible = v; U.paroiOn.value[o.n] = v ? 1 : 0; } } }
 function sol(x, z) { // altitude du terrain le plus fin chargé
   const a = x + S / 2, b = S / 2 - z; if (a <= 0 || b <= 0 || a >= S || b >= S) return 0;
   for (let l = 8; l >= 0; l--) { const c = S / 2 ** l, i = a / c | 0, j = b / c | 0, t = cache.get(`${l}_${i}_${j}`);
@@ -298,7 +336,7 @@ function povPas(dt) {
   if (pov.auto) { posS = Math.min(LON, posS + vit * dt * VT); const p = surVoie(posS), a = surVoie(Math.min(LON, posS + 14)); pov.x = p.x; pov.z = p.z; if (posS < LON - 14) { let e = Math.atan2(a.x - p.x, -(a.z - p.z)) - pov.lacet; e = Math.atan2(Math.sin(e), Math.cos(e)); if (!pov.tire) pov.lacet += e * Math.min(1, dt * 1.6); } if (posS >= LON) { pov.auto = false; $('#lire').textContent = '▶'; } bouge = true; }
   else if (av || co || g) { const n = Math.hypot(av, co) || 1, u = g ? .012 / dt : 0, A = av / n + (g ? g[1] * u : 0), C = co / n + (g ? g[0] * u : 0), x0 = pov.x, z0 = pov.z, dx = Math.sin(pov.lacet) * A + Math.cos(pov.lacet) * C, dz = -Math.cos(pov.lacet) * A + Math.sin(pov.lacet) * C, b = S / 2 - 50; pov.x = clamp(pov.x + dx * vit * dt, -b, b); pov.z = clamp(pov.z + dz * vit * dt, -b, b); if (bati.userData.toit(pov.x, pov.z) && !bati.userData.toit(x0, z0)) { pov.x = x0; pov.z = z0; }
     let m = 1e18, j = 0; for (let i = 0; i < PTS.length; i++) { const d = (PTS[i].x - pov.x) ** 2 + (PTS[i].z - pov.z) ** 2; if (d < m) { m = d; j = i; } } posS = Math.min(LON, j * V.pas); pov.ecart = Math.sqrt(m); bouge = true; }
-  const y = sol(pov.x, pov.z) + 1.75; if (pov.y === null) pov.y = y; const f = y - pov.y; pov.y = Math.max(y - .5, pov.y + f * Math.min(1, dt * 9)); if (Math.abs(f) > .01) redessine();
+  if (av || co || g || pov.auto || !duo) pov.fixe = null; const y = pov.fixe ?? sol(pov.x, pov.z) + 1.75; if (pov.y === null) pov.y = y; const f = y - pov.y; pov.y = Math.max(y - .5, pov.y + f * Math.min(1, dt * 9)); if (Math.abs(f) > .01) redessine();
   cam.position.set(pov.x, pov.y, pov.z); const c = Math.cos(pov.tang); cam.lookAt(pov.x + Math.sin(pov.lacet) * c, pov.y + Math.sin(pov.tang), pov.z - Math.cos(pov.lacet) * c);
   if (bouge) { let i = 0; PASSAGES.forEach((q, k) => { if (q.s <= posS + 60) i = k; }); if (i !== courant) { courant = i; $('#pnom').textContent = PASSAGES[i].nom; videoSuit(); } majInfo(); }
 }
@@ -426,19 +464,38 @@ const plan360 = (id, t) => { const L = P360[id]; let k = 0; while (k + 1 < L.len
 function a360(id, t) { const p = P360[id][plan360(id, t)], K = p.k; let i = 0; while (i < K.length - 2 && K[i + 1][0] <= t) i++; const a = K[i], b = K[Math.min(i + 1, K.length - 1)], u = b[0] > a[0] ? clamp((t - a[0]) / (b[0] - a[0]), 0, 1) : 0; return { p, s: Math.min(LON, a[1] + (b[1] - a[1]) * u), az: (a[2] + (b[2] - a[2]) * u) * RAD, pi: ((a[3] || 0) + ((b[3] || 0) - (a[3] || 0)) * u) * RAD, ro: ((a[4] || 0) + ((b[4] || 0) - (a[4] || 0)) * u) * RAD }; }
 // après un clic dans la vidéo, le clavier reste chez YouTube : on le reprend dès que la souris revient sur la page
 addEventListener('pointermove', () => { if (document.activeElement?.tagName === 'IFRAME' && !document.fullscreenElement) { document.activeElement.blur(); $('#bvid').focus({ preventScroll: true }); } });
+const champVideo = () => { const c = $('#vcadre'); return clamp(2 * Math.atan(Math.tan((enHaut() ? FOVV() : cam.fov) * RAD / 2) * Math.max(c.clientWidth, c.clientHeight) / Math.max(1, ren.domElement.clientHeight)) / RAD, 30, 120); };
 // envoie au lecteur la direction de la POV ; même largeur de champ des deux côtés pour comparer
-function tourne(t) { if (!yt.vu) return; const n = performance.now(); if (n - vise.t < 45) return; const A3 = a360(yt.id, t), yaw = -court(pov.lacet - A3.az) / RAD, pitch = clamp(pov.tang / RAD, -89, 89), c = $('#vcadre'), fov = clamp(2 * Math.atan(Math.tan((enHaut() ? FOVV() : cam.fov) * RAD / 2) * Math.max(c.clientWidth, c.clientHeight) / Math.max(1, ren.domElement.clientHeight)) / RAD, 30, 120), T = new THREE.Quaternion().setFromEuler(new THREE.Euler(A3.pi, 0, A3.ro, 'XYZ')), q = new THREE.Euler().setFromQuaternion(T.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(pitch * RAD, yaw * RAD, 0, 'YXZ'))), 'YXZ'), cle = [q.y / RAD, q.x / RAD, q.z / RAD, fov].map(v => v.toFixed(1)).join();
+function tourne(t) { if (!yt.vu) return; const n = performance.now(); if (n - vise.t < 45) return; const A3 = a360(yt.id, t), yaw = -court(pov.lacet - A3.az) / RAD, pitch = clamp(pov.tang / RAD, -89, 89), c = $('#vcadre'), fov = champVideo(), T = new THREE.Quaternion().setFromEuler(new THREE.Euler(A3.pi, 0, A3.ro, 'XYZ')), q = new THREE.Euler().setFromQuaternion(T.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(pitch * RAD, yaw * RAD, 0, 'YXZ'))), 'YXZ'), cle = [q.y / RAD, q.x / RAD, q.z / RAD, fov].map(v => v.toFixed(1)).join();
   if (cle === vise.a && n - vise.t < 1500) return; vise.a = cle; vise.t = n; ytDit('setSphericalProperties', { yaw: (q.y / RAD + 360) % 360, pitch: q.x / RAD, roll: q.z / RAD, fov, enableOrientationSensor: false, monde: { yaw, pitch, T } }); }
 // la vidéo mène : la POV avance avec elle et regarde dans le sens de la marche tant qu'on ne tourne pas la vue
 // vrai lieu de tournage quand il s'écarte du tracé de la voie (scripts/calage360/lieu.py)
-function lieu360(id, p, t) { const L = P3.XY360?.[id]?.[p.d]; if (!L?.length) return null; let i = 0; while (i < L.length - 2 && L[i + 1][0] <= t) i++; const a = L[i], b = L[Math.min(i + 1, L.length - 1)], u = b[0] > a[0] ? clamp((t - a[0]) / (b[0] - a[0]), 0, 1) : 0; return { x: a[1] + (b[1] - a[1]) * u, z: a[2] + (b[2] - a[2]) * u }; }
+function lieu360(id, p, t) { const L = P3.XY360?.[id]?.[p.d]; if (!L?.length) return null; let i = 0; while (i < L.length - 2 && L[i + 1][0] <= t) i++; const a = L[i], b = L[Math.min(i + 1, L.length - 1)], u = b[0] > a[0] ? clamp((t - a[0]) / (b[0] - a[0]), 0, 1) : 0; return { x: a[1] + (b[1] - a[1]) * u, z: a[2] + (b[2] - a[2]) * u, y: a[3] === undefined ? undefined : a[3] + ((b[3] ?? a[3]) - a[3]) * u }; }
 function suis360(dt) { const t = ytTemps(), L = P360[yt.id], k = plan360(yt.id, t), { p, s } = a360(yt.id, t), n = L[k + 1], neuf = k !== yt.k;
   if (yt.etat === 1 && t >= p.f - .5 && yt.fin !== k && (!n || Math.abs(n.k[0][1] - s) > 300)) { yt.fin = k; ytDit('pauseVideo'); return; } // la suite est filmée loin d'ici : on s'arrête, ▶ continue
   if (neuf) { yt.k = k; vise.a = null; etatPlan(p.sur); }
   posS = s; const q = lieu360(yt.id, p, t) || surVoie(s), a = surVoie(Math.min(LON, s + 20)), b = surVoie(Math.max(0, s - 20)), sens = p.sens < 0 ? -1 : 1, dir = Math.atan2((a.x - b.x) * sens, -(a.z - b.z) * sens), loin = Math.hypot(q.x - pov.x, q.z - pov.z), f = 1 - Math.exp(-dt * 5);
-  if (loin > 90) { pov.x = q.x; pov.z = q.z; pov.y = null; if (!pov.regarde) { pov.lacet = dir; pov.tang = 0; } } else { pov.x += (q.x - pov.x) * f; pov.z += (q.z - pov.z) * f; }
+  pov.fixe = q.x !== undefined && lieu360(yt.id, p, t)?.y; if (pov.fixe === undefined) pov.fixe = null;
+  if (neuf && pov.fixe !== null && loin > 2) { pov.x = q.x; pov.z = q.z; pov.y = pov.fixe; if (!pov.regarde) { pov.lacet = dir; pov.tang = 0; } } else if (loin > 90) { pov.x = q.x; pov.z = q.z; pov.y = null; if (!pov.regarde) { pov.lacet = dir; pov.tang = 0; } } else { pov.x += (q.x - pov.x) * f; pov.z += (q.z - pov.z) * f; }
   if (!pov.regarde) { pov.lacet += court(dir - pov.lacet) * (1 - Math.exp(-dt * 1.5)); pov.tang += (0 - pov.tang) * f; } tourne(t);
   let i = 0; PASSAGES.forEach((q, j) => { if (q.s <= posS + 60) i = j; }); courant = i; panneau(); majInfo(); }
+// ---------- le tracé dessiné sur la vidéo : même caméra que la 3D, seulement ce que le relief ne cache pas ----------
+const VU360 = P3.VU360 || {}, tv = document.createElement('canvas'), cv = new THREE.PerspectiveCamera(70, 1, .5, 5000); tv.id = 'trace'; $('#video').append(tv);
+const vraiPlan = (id, t) => { const p = P360[id]?.[plan360(id, t)]; return p && VU360[id]?.[p.d] ? p : null; };
+function traceVideo() {
+  const t = ytTemps(), p = duo && yt.vu && yt.etat !== -1 && yt.etat !== 3 && !$('#vbloc') && vraiPlan(yt.id, t), g = tv.getContext('2d'); if (!p || !pov) { if (tv.width) tv.width = 0; return; }
+  const c = $('#vcadre'), w = c.clientWidth, h = c.clientHeight, dp = Math.min(2, devicePixelRatio), o = lieu360(yt.id, p, t); if (tv.width !== Math.round(w * dp) || tv.height !== Math.round(h * dp)) { tv.width = w * dp; tv.height = h * dp; tv.style.width = w + 'px'; tv.style.height = h + 'px'; } tv.style.left = c.offsetLeft + 'px'; tv.style.top = c.offsetTop + 'px';
+  g.setTransform(dp, 0, 0, dp, 0, 0); g.clearRect(0, 0, w, h); const L = champVideo(), ta = Math.tan(L * RAD / 2), a = w / h, C = Math.cos(pov.tang);
+  cv.aspect = a; cv.fov = 2 * Math.atan(a >= 1 ? ta / a : ta) / RAD; cv.position.set(o.x, o.y, o.z); cv.lookAt(o.x + Math.sin(pov.lacet) * C, o.y + Math.sin(pov.tang), o.z - Math.cos(pov.lacet) * C); cv.updateProjectionMatrix(); cv.updateMatrixWorld();
+  const V3 = VU360[yt.id][p.d]; let k = 0; while (k + 1 < V3.length && V3[k + 1][0] <= t) k++; const B = V3[k], q = new THREE.Vector3(), px = s => { q.copy(surVoie(s)); q.y += .5; const d = q.distanceTo(cv.position); q.applyMatrix4(cv.matrixWorldInverse); if (q.z > -.6) return null; q.applyMatrix4(cv.projectionMatrix); return [(q.x + 1) / 2 * w, (1 - q.y) / 2 * h, d]; };
+  g.lineCap = g.lineJoin = 'round'; g.setLineDash(p.sur ? [] : [3, 11]);
+  for (const [ep, col] of [[7, 'rgba(11,36,54,.55)'], [4, '#ff4d1f']]) { g.lineWidth = ep; g.strokeStyle = col; g.beginPath(); for (let i = 1; i < B.length; i += 2) { let lie = false; for (let s = B[i]; s <= B[i + 1]; s += 2.5) { const u = px(s); if (!u || u[2] < 1.2) { lie = false; continue; } lie ? g.lineTo(u[0], u[1]) : g.moveTo(u[0], u[1]); lie = true; } } g.stroke(); }
+  g.setLineDash([]); // prochaine étape : sur son point si on la voit, sinon au bord avec une flèche
+  const n = PASSAGES.find(x => x.s > posS + 25); if (!n) return; const u = px(n.s), vu = B.some((_, i) => i % 2 && B[i] - 8 <= n.s && B[i + 1] + 8 >= n.s), D = Math.round((n.s - posS) / 5) * 5, tx = `${n.nom}, ${D} m`, dans = u && u[0] > 0 && u[0] < w && u[1] > 0 && u[1] < h; g.font = `600 ${w < 500 ? 12 : 13}px Manrope,sans-serif`; const l = g.measureText(tx).width + 24;
+  let x, y, fl = ''; if (dans) { x = clamp(u[0], l / 2 + 8, w - l / 2 - 8); y = clamp(u[1] - 34, 24, h - 24); g.lineWidth = 2; g.strokeStyle = '#fff'; g.setLineDash(vu ? [] : [3, 4]); g.beginPath(); g.moveTo(u[0], u[1]); g.lineTo(x, y); g.stroke(); g.setLineDash([]); g.fillStyle = vu ? '#ff4d1f' : 'rgba(255,255,255,.35)'; g.beginPath(); g.arc(u[0], u[1], 6, 0, 7); g.fill(); g.stroke(); }
+  else { const e = court(Math.atan2(n.pos.x - o.x, -(n.pos.z - o.z)) - pov.lacet), dr = e > 0; x = dr ? w - l / 2 - 14 : l / 2 + 14; y = h / 2; fl = dr ? ' ›' : '‹ '; if (Math.abs(e) < ta * .8) { x = w / 2; y = n.pos.y > o.y ? 26 : h - 26; fl = ''; } }
+  const T2 = fl.startsWith('‹') ? fl + tx : tx + fl, l2 = g.measureText(T2).width + 24; x = clamp(x, l2 / 2 + 8, w - l2 / 2 - 8); g.fillStyle = '#fff'; g.beginPath(); g.roundRect(x - l2 / 2, y - 14, l2, 28, 14); g.fill(); g.fillStyle = '#13222c'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(T2, x, y + 1);
+}
 // la 360 filmée le plus près d'un point de la voie, à moins de max mètres
 function proche(s, max) { let m = 1e9, o = null; for (const id in P360) for (const p of P360[id]) for (let t = p.d; t < p.f - 2; t += 2) { const e = Math.abs(a360(id, t).s - s); if (e > max) continue; const c = e + (id === yt.id ? Math.min(15, Math.abs(t - yt.t) * .1) : 60) + (p.sens < 0 ? 40 : 0) + (p.sur ? 0 : 15) + (id === 'GUH-u1XiuMU' && id !== yt.id ? 40 : 0); if (c < m) { m = c; o = { id, t, p }; } } return o; }
 // le visiteur mène (marche, profil) : la vidéo apparaît, saute ou disparaît selon l'endroit
@@ -475,7 +532,7 @@ function boucle(t) {
   const g = sol(cam.position.x, cam.position.z) + (marche ? 3 : 2); if ((!pov || enHaut()) && cam.position.y < g) { cam.position.y = g; cam.lookAt(ctl.target); }
   cam.near = pov && !enHaut() ? .3 : clamp(ctl.proche() * .3, .3, 60); cam.updateProjectionMatrix(); ciel.position.copy(cam.position);
   const dh = cone.visible = enHaut(), p = dh ? new THREE.Vector3(pov.x, pov.y, pov.z) : surVoie(posS); grimpeur.position.copy(p); grimpeur.position.y += 1.5; grimpeur.scale.setScalar(Math.max(.8, cam.position.distanceTo(p) * (dh ? .011 : .006))); grimpeur.visible = !marche && (!pov || dh);
-  majTuiles(); ombresNettes(cam.position.y - sol(cam.position.x, cam.position.z), scene.children.filter(o => o.renderOrder || o === grimpeur)); ren.render(scene, cam); majEtiq(); MISE.trame?.();
+  majTuiles(); majParois(); ombresNettes(cam.position.y - sol(cam.position.x, cam.position.z), scene.children.filter(o => o.renderOrder || o === grimpeur)); ren.render(scene, cam); majEtiq(); traceVideo(); MISE.trame?.();
 }
 MISE.accueil = true; { const [q, c] = cadrage(); cam.position.copy(q); ctl.target.copy(c); cam.lookAt(c); }
 const ete = window.SAISON === 'ete', h0 = CONF.h0 ?? 480, h1 = CONF.h1 ?? 1050; $('#hh').min = h0; $('#hh').max = h1; $('#hh').value = CONF.hInit ?? 930;

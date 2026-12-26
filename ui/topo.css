@@ -100,3 +100,4 @@ a{color:var(--a)}dl,dd,ul,ol{margin:0}h1,h2,h3{text-wrap:balance}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 #plus .cred{margin:8px 12px 6px;max-width:230px;font-size:12px;line-height:1.4;color:#5b6872}
+#trace{position:absolute;pointer-events:none;z-index:2}
