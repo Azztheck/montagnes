@@ -1,6 +1,6 @@
 import { onglet as horaire } from 'v/horaire';
 import { onglet as meteo } from 'm/meteo';
-import topo from './ui/topo.js?v=34';
+import topo from './ui/topo.js?v=35';
 import { refuges } from 'm/refuges';
 import { corrige } from 'detail';
 import { autres } from 'histo';
@@ -131,23 +131,6 @@ const uvs = (() => { const a = new Float32Array((NV * NV + 4 * NV) * 2); let k =
   for (let i = 0; i < NV; i++) p(i, 0); for (let i = 0; i < NV; i++) p(i, N); for (let i = 0; i < NV; i++) p(0, i); for (let i = 0; i < NV; i++) p(N, i);
   return new THREE.BufferAttribute(a, 2); })();
 const tours = []; const cache = new Map(); let actifs = 0, image = 0; const file = [];
-// pylônes, câbles et erreurs de mesure du relief source : ce qui dépasse de plus de 14 m et fait moins de 9 m de large (ouverture : érosion puis dilatation)
-function fenetre(a, W, R, min) {
-  const H = a.length / W, t = new Uint16Array(a.length), o = new Uint16Array(a.length);
-  for (let j = 0, q = 0; j < H; j++) for (let i = 0; i < W; i++, q++) { let v = a[q]; for (let d = Math.max(-R, -i), f = Math.min(R, W - 1 - i); d <= f; d++) { const e = a[q + d]; if (min ? e < v : e > v) v = e; } t[q] = v; }
-  for (let j = 0, q = 0; j < H; j++) for (let i = 0; i < W; i++, q++) { let v = t[q]; for (let d = Math.max(-R, -j), f = Math.min(R, H - 1 - j); d <= f; d++) { const e = t[q + d * W]; if (min ? e < v : e > v) v = e; } o[q] = v; }
-  return o;
-}
-function epointe(h, W, sc, r) {
-  const R = Math.max(1, Math.round(4 / r)), seuil = Math.max(14, 3 * r) / sc, o = fenetre(fenetre(h, W, R, true), W, R, false);
-  const m = new Uint16Array(h.length); let vu = false;
-  for (let q = 0; q < h.length; q++) if (h[q] - o[q] > seuil) { m[q] = 1; vu = true; }
-  if (!vu) return;
-  const G = Math.max(1, Math.round(8 / r)), z = fenetre(m, W, Math.max(1, Math.round(6 / r)), false), b = fenetre(fenetre(h, W, G, true), W, G, false); // le pic et son pied
-  for (let q = 0; q < h.length; q++) if (z[q]) h[q] = b[q];
-  const H = h.length / W, c = h.slice(), pa = Math.max(1, G >> 2); // moyenne autour, sinon l'ouverture laisse des marches carrées
-  for (let j = 0, q = 0; j < H; j++) for (let i = 0; i < W; i++, q++) if (z[q]) { let t = 0, n = 0; for (let y = -G; y <= G; y += pa) for (let x = -G; x <= G; x += pa) { const u = i + x, v = j + y; if (u >= 0 && v >= 0 && u < W && v < H) { t += c[v * W + u]; n++; } } h[q] = t / n; }
-}
 class Tuile {
   constructor(l, i, j) {
     this.l = l; this.i = i; this.j = j; this.k = `${l}_${i}_${j}`; this.c = S / 2 ** l; [this.zm, this.sc, this.zM] = T.t[this.k];
@@ -159,7 +142,6 @@ class Tuile {
     const [b, im] = await Promise.all([fetch(`${MD}tuiles/${this.k}.bin?v=12`).then(r => r.arrayBuffer()), fetch(`${MD}tuiles/${this.k}.jpg`).then(r => r.blob()).then(b => createImageBitmap(b, { imageOrientation: 'flipY' }))]);
     await new Promise(f => tours.push(f)); // 2 tuiles prêtes par image, pour éviter les à-coups
     const h = new Uint16Array(b), W = N + 3, sc = this.sc, r = this.c / N, nb = NV * NV, P = new Float32Array((nb + 4 * NV) * 3), M = new Int16Array((nb + 4 * NV) * 4);
-    epointe(h, W, sc, r);
     for (let j = 0, k = 0; j < NV; j++) for (let i = 0; i < NV; i++, k++) {
       const q = (j + 1) * W + i + 1; P[3 * k] = i * r; P[3 * k + 1] = h[q] * sc; P[3 * k + 2] = -j * r;
       const nx = (h[q - 1] - h[q + 1]) * sc, nz = (h[q + W] - h[q - W]) * sc, ny = 2 * r, L = 32767 / Math.hypot(nx, ny, nz); M[4 * k] = nx * L; M[4 * k + 1] = ny * L; M[4 * k + 2] = nz * L;
@@ -275,7 +257,7 @@ function soleil(m) {
 
 // ---------- la voie ----------
 const lift = { value: 0 }, accid = { value: 0 };
-V.pts.forEach((p, i) => { const a = V.pts[i - 1], b = V.pts[i + 1]; if (a && b && p[2] - Math.max(a[2], b[2]) > 8) p[2] = (a[2] + b[2]) / 2; }); // même défaut que epointe()
+V.pts.forEach((p, i) => { const a = V.pts[i - 1], b = V.pts[i + 1]; if (a && b && p[2] - Math.max(a[2], b[2]) > 8) p[2] = (a[2] + b[2]) / 2; }); // pic d'un seul point dans le tracé
 const PTS = V.pts.map(p => new THREE.Vector3(PX(p), p[2], PZ(p))), LON = (PTS.length - 1) * V.pas;
 const RESTE = []; const surVoie = s => { const k = clamp(s / V.pas, 0, PTS.length - 1.001), i = k | 0; return PTS[i].clone().lerp(PTS[i + 1], k - i); };
 { const n = PTS.length, P = new Float32Array(n * 6), A = new Float32Array(n * 6), B = new Float32Array(n * 6), C = new Float32Array(n * 2), Q = new Float32Array(n * 6), ix = [];
@@ -368,7 +350,12 @@ function povPas(dt) {
   else if (av || co || g) { const n = Math.hypot(av, co) || 1, u = g ? .012 / dt : 0, A = av / n + (g ? g[1] * u : 0), C = co / n + (g ? g[0] * u : 0), x0 = pov.x, z0 = pov.z, dx = Math.sin(pov.lacet) * A + Math.cos(pov.lacet) * C, dz = -Math.cos(pov.lacet) * A + Math.sin(pov.lacet) * C, b = S / 2 - 50; pov.x = clamp(pov.x + dx * vit * dt, -b, b); pov.z = clamp(pov.z + dz * vit * dt, -b, b); if (bati.userData.toit(pov.x, pov.z) && !bati.userData.toit(x0, z0)) { pov.x = x0; pov.z = z0; }
     let m = 1e18, j = 0; for (let i = 0; i < PTS.length; i++) { const d = (PTS[i].x - pov.x) ** 2 + (PTS[i].z - pov.z) ** 2; if (d < m) { m = d; j = i; } } posS = Math.min(LON, j * V.pas); pov.ecart = Math.sqrt(m); bouge = true; }
   if (av || co || g || pov.auto || !duo) pov.fixe = null; const y = pov.fixe ?? sol(pov.x, pov.z) + 1.75; if (pov.y === null) pov.y = y; const f = y - pov.y; pov.y = Math.max(y - .5, pov.y + f * Math.min(1, dt * 9)); if (Math.abs(f) > .01) redessine();
-  cam.position.set(pov.x, pov.y, pov.z); const c = Math.cos(pov.tang); cam.lookAt(pov.x + Math.sin(pov.lacet) * c, pov.y + Math.sin(pov.tang), pov.z - Math.cos(pov.lacet) * c);
+  // au pied d'une paroi, l'oeil s'écarte de la roche au lieu de la traverser
+  let ex = 0, ez = 0; if (pov.fixe === null || pov.fixe === undefined) for (const r of [1.5, 3]) for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, sx = Math.sin(a), sz = Math.cos(a), m = clamp((sol(pov.x + sx * r, pov.z + sz * r) - pov.y + .5) / 2, 0, 1); ex -= sx * m; ez -= sz * m; }
+  const el = Math.hypot(ex, ez), em = el > .05 ? Math.min(3.2, el * 1.6) / el : 0, ef = pov.ex === undefined || pov.saut !== posS && Math.abs((pov.saut ?? posS) - posS) > 15 ? 1 : Math.min(1, dt * 5); pov.saut = posS;
+  pov.ex = (pov.ex ?? 0) + (ex * em - (pov.ex ?? 0)) * ef; pov.ez = (pov.ez ?? 0) + (ez * em - (pov.ez ?? 0)) * ef; if (Math.hypot(ex * em - pov.ex, ez * em - pov.ez) > .02) redessine();
+  const ox = pov.x + pov.ex, oz = pov.z + pov.ez, oy = el || pov.ex ** 2 + pov.ez ** 2 > .01 ? Math.max(pov.y, sol(ox, oz) + 1.3) : pov.y;
+  cam.position.set(ox, oy, oz); const c = Math.cos(pov.tang); cam.lookAt(ox + Math.sin(pov.lacet) * c, oy + Math.sin(pov.tang), oz - Math.cos(pov.lacet) * c);
   if (bouge) { let i = 0; PASSAGES.forEach((q, k) => { if (q.s <= posS + 60) i = k; }); if (i !== courant) { courant = i; $('#pnom').textContent = PASSAGES[i].nom; videoSuit(); } majInfo(); }
 }
 $('#bpov').onclick = () => pov ? povOff() : povOn();
@@ -573,7 +560,7 @@ taille(); soleil(+$('#hh').value); majInfo(); requestAnimationFrame(boucle);
 const att = setInterval(() => { if (cache.get('0_0_0')?.etat === 2) { clearInterval(att); $('#charge').style.opacity = 0; setTimeout(() => $('#charge').remove(), 500); const id = location.hash.slice(1); if (VIDEOS[id]) duoOn(id); // lien direct : #couloir, #bosses…
   } }, 60);
 // contrôle des trous (scripts/test_trous.py) : distance vue par pixel, 96 x 64
-let paroiTest = true; function profondeur() { const w = 96, h = 64, t = new THREE.WebGLRenderTarget(w, h), b = new Uint8Array(w * h * 4), cache = scene.children.filter(o => o.visible && (o.renderOrder || o === grimpeur || o === bati)), fond = scene.background; cache.forEach(o => { o.visible = false; });
+let paroiTest = true; function profondeur(w = 96, h = 64) { const t = new THREE.WebGLRenderTarget(w, h), b = new Uint8Array(w * h * 4), cache = scene.children.filter(o => o.visible && (o.renderOrder || o === grimpeur || o === bati)), fond = scene.background; cache.forEach(o => { o.visible = false; });
   const m = new THREE.ShaderMaterial({ uniforms: U, vertexShader: VS, fragmentShader: `precision highp float;varying vec3 vP;varying float vA;uniform sampler2D masque;uniform vec4 masqueR;uniform float paroiOn[16];${TROU}void main(){if(trou())discard;float d=min(distance(cameraPosition,vP)/4.,255.);gl_FragColor=vec4(floor(d)/255.,fract(d),0.,1.);}`, side: THREE.DoubleSide });
   scene.background = null; scene.overrideMaterial = m; ren.setRenderTarget(t); ren.setClearColor(0xffffff, 1); ren.clear(); ren.render(scene, cam); ren.readRenderTargetPixels(t, 0, 0, w, h, b); ren.setRenderTarget(null); scene.overrideMaterial = null; scene.background = fond; cache.forEach(o => { o.visible = true; }); t.dispose(); m.dispose(); const o = []; for (let i = 0; i < w * h; i++) o.push((b[4 * i] + b[4 * i + 1] / 255) * 4); return o; }
 window.__mb = { profondeur, paroi: v => { paroiTest = !!v; },  ecran: ecranDe, cadre: v => { CONF.vue = v; const [q, c] = cadrage(); vol = null; cam.position.copy(q); ctl.target.copy(c); cam.lookAt(c); cam.updateMatrixWorld(); redessine(); return cam.position.distanceTo(c); }, P: PASSAGES, sauter, redessine, az360: () => P360[yt.id] ? a360(yt.id, ytTemps()).az : NaN, dit: ytDit, lance360: (id, t) => { if (!duo) duoOn(); main = 0; libre = false; pov.regarde = false; lance(id, t); }, yt: () => ({ ...yt, tt: ytTemps() }), posS: () => posS, voie: s => surVoie(s), cam, ctl, cache, aller, ren, sol, vol: () => vol, pov: () => pov, etat: () => ({ file: file.length, actifs, vis: [...cache.values()].filter(t => t.mesh?.visible).length, max: Math.max(...[...cache.values()].filter(t => t.mesh?.visible).map(t => t.l)) }), va: s => { posS = s; majInfo(); } };
