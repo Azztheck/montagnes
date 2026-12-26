@@ -60,6 +60,7 @@ void main(){
  // photo : les ombres figées de la prise de vue sont éclaircies
  vec3 cl=ph/max(l,.03)*mix(pow(l,.62)*.92,l,smoothstep(.45,.8,l));
  cl=mix(vec3(dot(cl,vec3(.3,.59,.11)))*vec3(.98,.97,.96),cl,mix(1.,smoothstep(.05,.3,l),${(CONF.desat ?? 0).toFixed(2)}));
+ ${CONF.roche ? `float sn=max(smoothstep(.70,.80,l),smoothstep(.0,.03,ph.b-ph.r)*smoothstep(.55,.7,l));cl=mix(cl*vec3(1.,.93,.84)*${CONF.roche.toFixed(2)},cl,sn);` : ''}
  vec3 teinte=mix(vec3(1.),clamp(ph/max(l,.04),.75,1.3),.55);
  float det=smoothstep(.02,.45,l);
  vec3 roche=vec3(.21,.185,.165)*teinte*(.55+1.15*det)*(.25+1.5*clR);
