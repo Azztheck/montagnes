@@ -1,6 +1,6 @@
 import { onglet as horaire } from 'v/horaire';
 import { onglet as meteo } from 'm/meteo';
-import topo from './ui/topo.js?v=30';
+import topo from './ui/topo.js?v=31';
 import { refuges } from 'm/refuges';
 import { corrige } from 'detail';
 import { autres } from 'histo';
@@ -30,14 +30,14 @@ const ctl = new Nav(cam, ren.domElement, (x, z) => Math.max(sol(x, z), bati?.use
 // ---------- lumière et terrain ----------
 const vide = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); vide.needsUpdate = true;
 const U = { hiver: { value: 1 }, pentes: { value: 0 }, sol: { value: new THREE.Vector3() }, solC: { value: new THREE.Color() }, amb: { value: new THREE.Color() }, brume: { value: new THREE.Color() },
-  omA: { value: vide }, omB: { value: vide }, omK: { value: 0 }, pente: { value: vide }, sm: { value: null }, smM: { value: new THREE.Matrix4() }, smP: { value: new THREE.Vector4(0, 1, 0, 0) }, tRoche: { value: vide }, tNeige: { value: vide }, tParoi: { value: vide }, tDalle: { value: vide }, masque: { value: vide }, masqueR: { value: new THREE.Vector4(1e9, 0, 1, 1) }, paroiOn: { value: new Float32Array(16) } };
+  omA: { value: vide }, omB: { value: vide }, omK: { value: 0 }, pente: { value: vide }, sm: { value: null }, smM: { value: new THREE.Matrix4() }, smP: { value: new THREE.Vector4(0, 1, 0, 0) }, tRoche: { value: vide }, tNeige: { value: vide }, tParoi: { value: vide }, tDalle: { value: vide }, tEboulis: { value: vide }, masque: { value: vide }, masqueR: { value: new THREE.Vector4(1e9, 0, 1, 1) }, paroiOn: { value: new Float32Array(16) } };
 const BRUIT = `
 float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float bruit(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
 float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*abs(bruit(p)*2.-1.);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.52;}return s;}`;
 const VS = `attribute float pa;varying float vA;varying vec3 vP,vN;varying vec2 vU;void main(){vA=pa;vU=uv;vN=normal;vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
 const TROU = `bool trou(){if(vA>.5)return false;vec2 q=vec2((vP.x-masqueR.x)/masqueR.z,1.-(vP.z-masqueR.y)/masqueR.w);if(q.x<0.||q.y<0.||q.x>1.||q.y>1.)return false;int k=int(texture2D(masque,q).r*255.+.5);return k>0&&k<=16&&paroiOn[k-1]>.5;}`;
-const FS = `precision highp float;uniform sampler2D map,omA,omB,pente,tRoche,tNeige;uniform highp sampler2D sm;uniform mat4 smM;uniform vec4 smP;uniform float hiver,pentes,omK;uniform vec3 sol,solC,amb,brume;varying vec3 vP,vN;varying vec2 vU;varying float vA;uniform sampler2D masque,tParoi,tDalle;uniform vec4 masqueR;uniform float paroiOn[16];${BRUIT}
+const FS = `precision highp float;uniform sampler2D map,omA,omB,pente,tRoche,tNeige;uniform highp sampler2D sm;uniform mat4 smM;uniform vec4 smP;uniform float hiver,pentes,omK;uniform vec3 sol,solC,amb,brume;varying vec3 vP,vN;varying vec2 vU;varying float vA;uniform sampler2D masque,tParoi,tDalle,tEboulis;uniform vec4 masqueR;uniform float paroiOn[16];${BRUIT}
 ${TROU}
 vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
 void main(){
@@ -84,6 +84,18 @@ void main(){
  vec3 cH=mix(roche,neige,nei)*lum;
  vec3 cP=pow(cl,vec3(2.2))*(.45+1.1*clR)*(solC*(.25+.75*nl)*mix(.45,1.,om)*.9+amb*.75);
  float raide=(1.-smoothstep(${(CONF.raide?.[0] ?? .3).toFixed(2)},${(CONF.raide?.[1] ?? .3).toFixed(2)}+.001,n.y))*${(CONF.raide ? 1 : 0).toFixed(1)};
+${CONF.eboulis ? ` // sol de haute montagne : la photo donne la teinte et la clarte d'ensemble, l'eboulis (texture) le detail sous sa finesse
+ float eb=smoothstep(${CONF.eboulis[0].toFixed(1)},${CONF.eboulis[1].toFixed(1)},vP.y+(bruit(vP.xz*.02)-.5)*160.)*(1.-raide)*(1.-hiver)*(1.-smoothstep(.015,.045,ph.g-max(ph.r,ph.b)));
+ if(eb>.01){float gl=${CONF.eboulis[2] ? 'smoothstep(.55,.67,l)*smoothstep(-.05,-.015,ph.b-ph.r)' : 'smoothstep(.62,.78,l)*smoothstep(-.01,.03,ph.b-ph.r)'}${CONF.eboulis[2] ? `*smoothstep(${CONF.eboulis[2].toFixed(1)},${CONF.eboulis[3].toFixed(1)},vP.y)` : ''},pe=1.-smoothstep(60.,240.,d),L=dot(cl,vec3(.3,.59,.11));L=min(L,.36+(L-.36)*.38);vec3 nE=n;float to=1.;
+  if(pe>0.){vec3 w=pow(abs(n),vec3(5.));w/=w.x+w.y+w.z;vec3 b=vec3(0.);float gr=0.,som=0.;mat2 m=mat2(.8,.6,-.6,.8);float bl=smoothstep(.4,.7,bruit(vP.xz*.06)),p3=1.-smoothstep(10.,38.,d);
+   for(int k=0;k<3;k++){float e=k==0?.21:k==1?.063:.6,f=k==0?1.-.45*bl:k==1?.35+.75*bl:.6*p3;if(f<.01)continue;
+    vec3 q=vP*e+float(k)*.37,qx=dx*e,qy=dy*e;if(k==1){q.xz=m*q.xz;qx.xz=m*qx.xz;qy.xz=m*qy.xz;}
+    vec3 a=textureGrad(tEboulis,q.zy,qx.zy,qy.zy).rgb,c1=textureGrad(tEboulis,q.xz,qx.xz,qy.xz).rgb,g3=textureGrad(tEboulis,q.xy,qx.xy,qy.xy).rgb;
+    gr+=f*(a.b*w.x+c1.b*w.y+g3.b*w.z);som+=f;a.rg=a.rg*2.-1.;c1.rg=c1.rg*2.-1.;g3.rg=g3.rg*2.-1.;if(k==1)c1.rg=c1.rg*m;
+    b+=f*(w.x*vec3(0.,a.g,a.r)+w.y*vec3(c1.r,0.,-c1.g)+w.z*vec3(g3.r,g3.g,0.));}
+   gr/=som;nE=normalize(n+b*1.1*pe);to=mix(1.,.08+2.2*gr*(.55+.8*gr),pe);L=mix(L,L*.65+.13,pe*.8);}
+  vec3 ce=mix(vec3(L)*vec3(1.03,1.,.95),cl*L/max(dot(cl,vec3(.3,.59,.11)),.03),.3);
+  vec3 cE=pow(ce,vec3(2.2))*.95*to*(solC*(.2+.8*max(dot(nE,sol),0.))*mix(.45,1.,om)*.9+amb*.75);cP=mix(cP,cE,eb*(1.-gl));}` : ''}
  vec3 cR=vec3(.21,.185,.165)*(.7+.9*clR)*(.8+.2*(bruit(vP.xy*.07)+bruit(vP.zy*.07)))*lum;
  vec3 c=mix(mix(cP*${(CONF.photo ?? 1).toFixed(2)},cR,raide),mix(cH,cR,raide*.85),hiver);
  if(vA>.5){ // paroi laser : schiste en strates, grain fin ; la photo ne donne que la neige et la teinte d'ensemble
@@ -231,7 +243,7 @@ const charg = new THREE.TextureLoader(), omb = new Map();
 const tex = (u, mip) => { const t = charg.load(u, () => redessine()); t.generateMipmaps = !!mip; t.minFilter = mip ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter; t.format = THREE.RedFormat; return t; };
 const ombre = m => { if (!omb.has(m)) omb.set(m, tex(`${MD}${window.SOLEIL}/${m}.jpg`)); return omb.get(m); };
 U.pente.value = tex(MD + 'pente.jpg', true);
-for (const [k, f] of [['tRoche', 'roche'], ['tNeige', 'neige']]) charg.load(`lib/${f}.jpg`, t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = petit ? 4 : 8; t.minFilter = THREE.LinearMipmapLinearFilter; U[k].value = t; t.needsUpdate = true; redessine(); });
+for (const [k, f] of [['tRoche', 'roche.jpg'], ['tNeige', 'neige.jpg'], ...(CONF.eboulis ? [['tEboulis', 'eboulis.webp']] : [])]) charg.load(`lib/${f}`, t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = petit ? 4 : 8; t.minFilter = THREE.LinearMipmapLinearFilter; U[k].value = t; t.needsUpdate = true; redessine(); });
 const hm = m => `${m / 60 | 0}h${String(Math.round(m % 60)).padStart(2, '0')}`;
 function soleil(m) {
   const L = V.soleil, k = clamp((m / 60 - L[0][0]) * 2, 0, L.length - 1.001), i = k | 0, f = k - i, alt = (L[i][1] * (1 - f) + L[i + 1][1] * f) * Math.PI / 180, az = (L[i][2] * (1 - f) + L[i + 1][2] * f) * Math.PI / 180;

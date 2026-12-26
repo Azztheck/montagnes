@@ -4,6 +4,7 @@ export const CONF = {
   vue: [60, 12, 3], // accueil : azimut, hauteur en degrés, première étape montrée (scripts/vue_accueil.py)
   h0: 360, h1: ete ? 1230 : 1200, hInit: 600,
   titre: "L'éperon de la Brenva", court: 'Éperon de la Brenva', date: ete ? 'mi-août' : 'mi-avril', fin: ete ? 20 : 19,
+  ...(ete ? { raide: [.32, .55], photo: .75, desat: .9, roche: .66, eboulis: [1850, 2000, 2500, 2900] } : {}), // été : roche neutre, sol de pierres, pas de neige sous 2500 m
   vert: [2050, 2300], haute: [3830, 3950],
   cred: 'Relief et photos © IGN, © Région Vallée d\'Aoste, tracé © OpenStreetMap et Camptocamp',
   cam: [[10500, 6600, 3600], [4300, 3300, 0]],

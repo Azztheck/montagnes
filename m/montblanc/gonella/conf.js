@@ -4,6 +4,7 @@ export const CONF = {
   vue: [235, 20, 3], // accueil : azimut, hauteur en degrés, première étape montrée (scripts/vue_accueil.py)
   h0: 360, h1: ete ? 1230 : 1200, hInit: 600,
   titre: 'La voie normale italienne', court: 'Voie normale italienne (Gonella)', date: ete ? 'mi-août' : 'mi-avril', fin: ete ? 20 : 19,
+  ...(ete ? { raide: [.32, .55], photo: .75, desat: .9, roche: .66, eboulis: [1850, 2000, 2500, 2900] } : {}), // été : roche neutre, sol de pierres, pas de neige sous 2500 m
   vert: [2050, 2300], haute: [3830, 3950],
   cred: 'Relief et photos © IGN, © Région Vallée d\'Aoste, tracé © OpenStreetMap et Camptocamp',
   accueil: (LON, dp) => `<h1>Mont Blanc par la voie normale italienne</h1><p>Depuis le Val Veny (Courmayeur) : glacier du Miage, refuge Gonella, glacier du Dôme, Aiguilles Grises, Dôme du Goûter, Bosses. Choisis un passage à gauche, ou zoome n'importe où.</p><div class="faits"><div><b>${(LON / 1000).toFixed(1).replace('.', ',')} km</b><span>aller depuis La Visaille</span></div><div><b>${Math.round(dp / 10) * 10} m</b><span>de montée cumulée</span></div></div><p>${ete ? "Saison affichée : l'été (juin à septembre : 67 sorties sur 77 publiées sur Camptocamp)." : "Saison affichée : le printemps (15 avril), neige simulée. Sur 77 sorties publiées, aucune de décembre à mars et 10 en avril-mai, presque toutes à ski : c'est la neige de printemps qui est visée ici."} Change de saison dans <b>Vue</b>.</p>`,

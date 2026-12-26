@@ -3,6 +3,7 @@ export const CONF = {
   vue: [262, 25, 3], // accueil : azimut, hauteur en degrés, première étape montrée (scripts/vue_accueil.py)
   h0: 360, h1: 1230, hInit: 600,
   titre: 'Traversée Miage - Bionnassay', court: 'Traversée Miage - Bionnassay', date: 'mi-août', fin: 20,
+  ...((window.SAISON === 'ete') ? { raide: [.32, .55], photo: .75, desat: .9, roche: .66, eboulis: [1850, 2000, 2500, 2900] } : {}), // été : roche neutre, sol de pierres, pas de neige sous 2500 m
   vert: [2050, 2300], haute: [3830, 3950],
   cred: 'Relief et photos © IGN, tracé © OpenStreetMap et Camptocamp',
   accueil: (LON, dp) => `<h1>Mont Blanc par la traversée Miage - Bionnassay</h1><p>La « voie royale » : Les Contamines, refuge des Conscrits, Dômes de Miage, refuge Durier, arête de l'Aiguille de Bionnassay, Piton des Italiens, Dôme du Goûter, Bosses. Choisis un passage à gauche, ou zoome n'importe où.</p><div class="faits"><div><b>${(LON / 1000).toFixed(1).replace('.', ',')} km</b><span>aller depuis Les Contamines</span></div><div><b>${Math.round(dp / 10) * 10} m</b><span>de montée cumulée</span></div></div><p>Saison affichée : l'été, la seule proposée. Sur 197 sorties publiées pour la traversée depuis Durier, 183 sont de juin à septembre ; 2 en mai, 7 en octobre, 2 en novembre, 2 en décembre et 1 en mars, aucune de janvier et février.</p>`,

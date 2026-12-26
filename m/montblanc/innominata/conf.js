@@ -3,6 +3,7 @@ export const CONF = {
   vue: [150, 11, 1], // accueil : azimut, hauteur en degrés, première étape montrée (scripts/vue_accueil.py)
   h0: 360, h1: 1230, hInit: 600,
   titre: "L'arête de l'Innominata", court: "Arête de l'Innominata", date: 'mi-août', fin: 20,
+  ...((window.SAISON === 'ete') ? { raide: [.32, .55], photo: .75, desat: .9, roche: .66, eboulis: [1850, 2000, 2500, 2900] } : {}), // été : roche neutre, sol de pierres, pas de neige sous 2500 m
   vert: [2050, 2300], haute: [3830, 3950],
   cred: 'Relief et photos © IGN, © Région Vallée d\'Aoste, tracé © OpenStreetMap et Camptocamp',
   accueil: (LON, dp) => `<h1>Mont Blanc par l'arête de l'Innominata</h1><p>La grande voie rocheuse de la face sud : Val Veny, refuge Monzino, bivouac Eccles, col Eccles, arête du Brouillard. Choisis un passage à gauche, ou zoome n'importe où.</p><div class="faits"><div><b>${(LON / 1000).toFixed(1).replace('.', ',')} km</b><span>aller depuis le Val Veny</span></div><div><b>${Math.round(dp / 10) * 10} m</b><span>de montée cumulée</span></div></div><p>Saison affichée : l'été, la seule proposée. Les 61 sorties publiées sur Camptocamp sont toutes de juin à octobre (juillet 24, août 18, juin 13, septembre 5, octobre 1).</p>`,

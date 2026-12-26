@@ -4,6 +4,7 @@ export const CONF = {
   vue: [345, 22, 0], // accueil : azimut, hauteur en degrés, première étape montrée (scripts/vue_accueil.py)
   h0: 360, h1: 1230, hInit: ete ? 480 : 450,
   titre: 'Les 3 Monts, depuis l\'Aiguille du Midi', court: 'Les 3 Monts (Aiguille du Midi)', date: ete ? 'mi-août' : 'mi-avril', fin: 20,
+  ...(ete ? { raide: [.32, .55], photo: .75, desat: .9, roche: .66, eboulis: [1850, 2000, 2500, 2900] } : {}), // été : roche neutre, sol de pierres, pas de neige sous 2500 m
   vert: [1900, 2200], haute: [3700, 3850],
   cam: [[-500, 6300, -7600], [4000, 3400, -300]],
   accueil: (LON, dp) => `<h1>Mont Blanc par les 3 Monts</h1><p>Depuis l'Aiguille du Midi et le refuge des Cosmiques : Mont Blanc du Tacul, col du Mont Maudit, col de la Brenva, Mur de la Côte, sommet. Choisis un passage à gauche, ou zoome n'importe où : le long de la voie, le relief est précis à 50 cm.</p><div class="faits"><div><b>${(LON / 1000).toFixed(1).replace('.', ',')} km</b><span>depuis l'Aiguille du Midi</span></div><div><b>${Math.round(dp / 10) * 10} m</b><span>de montée cumulée</span></div></div><p>${ete ? "Saison affichée : l'été. Sur 411 sorties publiées sur Camptocamp, 330 (80 %) sont de juin à septembre." : "Saison affichée : le printemps, neige simulée. 68 sorties sur 411 (17 %) sont d'avril et de mai, presque toutes à ski : trois déchaussages à plus de 4000 m (Camptocamp). Le soleil affiché est celui de la mi-avril, la plupart de ces sorties sont de mai."} Change de saison dans <b>Vue</b>.</p>`,
