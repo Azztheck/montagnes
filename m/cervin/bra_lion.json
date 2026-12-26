@@ -1,18 +1,18 @@
 {
- "redige": "2026-12-25",
- "jour": "2026-12-26",
- "titre": "Avec le radoucissement l'activité des petites et moyennes avalanches humides spontanées augmente.",
+ "redige": "2026-12-26",
+ "jour": "2026-12-27",
+ "titre": "Localement vent de nord-ouest fort.",
  "haut": 2,
- "bas": 2,
- "alt": null,
+ "bas": 1,
+ "alt": 2500,
  "phrase": "Degré 2, limité.",
  "types": [
-  "neige mouillée",
-  "avalanches de glissement"
+  "neige ventée",
+  "neige mouillée"
  ],
- "plaques": null,
+ "plaques": 2500,
  "suite": {
-  "jour": "2026-12-27",
+  "jour": "2026-12-28",
   "indice": 2
  },
  "source": "AINEVA Valle d'Aosta"
