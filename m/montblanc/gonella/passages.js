@@ -19,7 +19,7 @@ export const PASSAGES = [
   { id: 'gonella', nom: 'Refuge Gonella', s: 6760, ll: [45.81929, 6.83222], vue: [190, 450, 25], danger: 1,
     texte: "Le refuge, 3071 m, reconstruit en 2011, au bord de l'éperon qui domine le glacier du Dôme. Dîner vers 18h30, petit déjeuner autour de minuit, départ entre minuit trente et deux heures.",
     ete: ["Les gardiens donnent 10h comme heure limite au sommet", "Refuge qui ferme quand le glacier du Dôme n'est plus praticable (cas de 2015)", "Refuge plein et bruyant, dîner à 18h30 : bouchons d'oreilles (sortie du 27/06/2025)"],
-    hiver: ["Refuge gardé en été seulement : en dehors, se renseigner auprès des gardiens (non vérifié)"],
+    hiver: ["Hors de la saison des gardiens, Wikipédia indique que l'ancien refuge reste ouvert toute l'année : à confirmer auprès des gardiens avant de compter dessus"],
     stop: "Mal de tête ou nausées après la nuit à 3071 m : ne pas monter, redescendre" },
   { id: 'dome_gl', nom: 'Glacier du Dôme', s: 8340, z: 3450, vue: [180, 600, 20], danger: 3,
     texte: "La partie la plus compliquée du bas : un itinéraire sinueux entre de nombreuses crevasses, avec deux zones sous des séracs et un éboulement toujours actif que l'on traverse en 5 à 10 minutes. De nuit, on suit les frontales de devant.",
