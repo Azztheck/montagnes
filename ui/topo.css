@@ -170,3 +170,6 @@ label.ch.ma{gap:10px;align-items:baseline;border-top:1px solid var(--trait);padd
 .det:not(.tel) #corps .vu2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#corps{padding-bottom:12px}
 #corps .heures{table-layout:fixed}#corps .heures td span{display:block;margin:0}#corps .heures th:first-child{width:auto}#corps .heures th:nth-child(n+2){width:82px}#corps .heures td:first-child{width:22px}#corps .heures td:nth-child(2){max-width:0}
 #corps .affl{gap:6px}#corps .affl .aff{gap:3px}#corps .affl .aff button{padding:4px 7px}
+/* v66 : fiche libre pendant la marche et la vidéo */
+.grip{display:none}#carte.libre .hautc{cursor:move;touch-action:none;gap:4px;user-select:none;-webkit-user-select:none}#carte.libre .grip{display:block;width:34px;height:12px;margin-right:auto;border:solid var(--gris);border-width:2px 0;opacity:.55;height:7px}#carte .taille{font-weight:700;color:var(--a);padding:6px 10px;border-radius:99px}#carte.libre [data-f=ferme]{margin-left:0}#carte.libre .bplein{display:none}.duo.fic #vue3{left:12px}.tel #carte.libre{border-radius:22px 22px 0 0}
+.court #carte.libre.mini .al,.court #carte.libre.mini .hprev,.court #carte.libre.mini .faits>:nth-child(n+4){display:none}
