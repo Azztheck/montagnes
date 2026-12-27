@@ -161,3 +161,12 @@ label.ch.ma{gap:10px;align-items:baseline;border-top:1px solid var(--trait);padd
 #corps .hj{display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:0 6px}.hj>:first-child{min-width:0}#corps .hj .champ{padding:7px 8px;font-size:13.5px;height:36px;white-space:nowrap}.hj input::-webkit-calendar-picker-indicator{display:none}
 #corps .vu2{margin:3px 0 0;font-size:12px;line-height:1.3}.det:not(.tel) #corps .champ{padding-block:6px}#corps .alertes{padding:7px 12px;margin:6px 0}#corps .alertes p{margin:2px 0}#corps details>summary{padding-block:7px}#corps .aff{margin-bottom:6px}
 #corps .hj #hd.champ{font-size:12px;padding-inline:5px;text-align:center}
+/* v64 : Ma course, toutes les heures visibles, danger en icône */
+.rl{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:12.5px;font-weight:600;color:var(--gris)}#dgr{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:3px 9px 3px 4px;border-radius:99px}#dgr i{display:inline-grid;place-items:center;width:16px;height:16px;padding:0;border-radius:50%;color:#fff;font-size:11px;line-height:1}#dgr.non{color:#8d1238;background:#fbe6ec}#dgr.non i{background:var(--voie)}#dgr.oui{color:#0f6b4a;cursor:default}#dgr.oui i{background:#0f6b4a}
+#corps #al{font-size:12.5px;line-height:1.35}#corps .hl.ry{margin-top:0}.ry input{display:block;margin:4px 0}
+.det:not(.tel) #corps .champ,#corps .hj .champ{height:38px;padding-block:0}#corps .hl{margin-top:9px}.hl .sais button{padding-block:7px}
+#corps .heures{margin:4px 0;font-size:12.5px}#corps .heures td{padding:4.5px 4px;line-height:1.2;vertical-align:middle}#corps .heures th{padding:2px 4px}#corps .heures td:nth-child(2){max-width:128px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#corps .heures td span{display:inline-block;margin-right:5px}
+#res .src{font-size:12px;margin:4px 0}.affl{display:flex;align-items:center;gap:8px;white-space:nowrap}#corps .affl .aff{flex-wrap:nowrap;margin:0;gap:4px}.affl .aff button{padding:4px 8px;font-size:12px}
+.det:not(.tel) #corps .vu2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#corps{padding-bottom:12px}
+#corps .heures{table-layout:fixed}#corps .heures td span{display:block;margin:0}#corps .heures th:first-child{width:auto}#corps .heures th:nth-child(n+2){width:82px}#corps .heures td:first-child{width:22px}#corps .heures td:nth-child(2){max-width:0}
+#corps .affl{gap:6px}#corps .affl .aff{gap:3px}#corps .affl .aff button{padding:4px 7px}
