@@ -1,7 +1,7 @@
 import { onglet as horaire, programme, ecrit } from 'v/horaire';
 import { onglet as meteo } from 'm/meteo';
 import { poseDate } from 'horaire_moteur';
-import topo from './ui/topo.js?v=64';
+import topo from './ui/topo.js?v=65';
 import { refuges } from 'm/refuges';
 import { corrige } from 'detail';
 import { autres } from 'histo';
@@ -338,12 +338,17 @@ const cone = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', 
 function coneMet(a) { if (Math.abs(a - coneA) < .01) return; coneA = a; const P = cone.geometry.attributes.position; for (let i = 0; i < 25; i++) { const t = (i / 24 - .5) * a; P.setXYZ(i + 1, Math.sin(t), 0, -Math.cos(t)); } P.needsUpdate = true; }
 scene.add(cone);
 // mêmes contrôles que la vue normale (nav.js) : ici on ne fait que suivre le grimpeur, en décalant la caméra d'autant
-const EL = 1.0; function camHaut(dt) {
-  const H = haut, p = new THREE.Vector3(pov.x, pov.y, pov.z), u = surVoie(Math.max(0, posS - 50)), w = surVoie(Math.min(LON, posS + 50)), n = Math.atan2(u.x - w.x, w.z - u.z), c = Math.cos(EL), D = 150, pose = a => { cam.position.set(Math.sin(a) * c, Math.sin(EL), -Math.cos(a) * c).multiplyScalar(D).add(H.c); ctl.target.copy(H.c); H.az = a; }; // derrière le grimpeur : environ 50 m de voie avant et après
+// face à la pente, côté vallée ; sur le plat, derrière le grimpeur
+function versVallee(x, z) { const r = 260, a = sol(x + r, z) - sol(x - r, z), b = sol(x, z + r) - sol(x, z - r); return Math.hypot(a, b) < 60 ? null : Math.atan2(-a, b); }
+const DHAUT = 300; // réglé par Noé sur son écran (27/12) : 300 m, environ 25° au-dessus
+function visee(H, p) { if (H.vu && H.vu.distanceTo(p) < 2) return; H.vu = p.clone(); const u = surVoie(Math.max(0, posS - 50)), w = surVoie(Math.min(LON, posS + 50)), n = versVallee(p.x, p.z), q = new THREE.Vector3(); H.va = n ?? Math.atan2(u.x - w.x, w.z - u.z); H.ve = n === null ? .8 : .45;
+  for (; H.ve < 1.35; H.ve += .08) { const c = Math.cos(H.ve), s = Math.sin(H.ve); let ok = true; for (let i = 1; i < 31 && ok; i++) { const d = i * 10; q.set(p.x + Math.sin(H.va) * c * d, p.y + s * d + 1.5, p.z - Math.cos(H.va) * c * d); if (sol(q.x, q.z) > q.y) ok = false; } if (ok) break; } } // le relief cache le point : on regarde de plus haut
+function camHaut(dt) {
+  const H = haut, p = new THREE.Vector3(pov.x, pov.y, pov.z), pose = (a, e) => { const c = Math.cos(e); cam.position.set(Math.sin(a) * c, Math.sin(e), -Math.cos(a) * c).multiplyScalar(DHAUT).add(H.c); ctl.target.copy(H.c); H.az = a; H.el = e; }; if (!H.touche || !H.c) visee(H, p);
   if (ctl.doigts.size || ctl.reste || touches.size || vol) H.touche = true;
-  if (!H.c || !H.touche && H.c.distanceTo(p) > 150) { H.c = p.clone(); ctl.reste = 0; ctl.vit.set(0, 0, 0); pose(n); redessine(); }
+  if (!H.c || !H.touche && H.c.distanceTo(p) > 150) { H.c = p.clone(); ctl.reste = 0; ctl.vit.set(0, 0, 0); pose(H.va, H.ve); redessine(); }
   const a = H.c.clone(); H.c.lerp(p, H.c.distanceTo(p) > 150 ? 1 : 1 - Math.exp(-dt * 3)); a.subVectors(H.c, a); if (a.length() > .01) redessine();
-  if (!H.touche) { const e = court(n - H.az); if (Math.abs(e) > .01) redessine(); pose(H.az + e * (1 - Math.exp(-dt * .5))); }
+  if (!H.touche) { const e = court(H.va - H.az), h = H.ve - H.el, k = 1 - Math.exp(-dt * .5); if (Math.abs(e) + Math.abs(h) > .01) redessine(); pose(H.az + e * k, H.el + h * (1 - Math.exp(-dt * 2))); }
   else if (!vol) { cam.position.add(a); ctl.target.add(a); ctl.piv?.add(a); }
   if (vol) cam.lookAt(ctl.target); else ctl.update(dt, touches);
   const d = cam.position.distanceTo(p), v = $('#vcadre'); coneMet(2 * Math.atan(Math.tan(FOVV() * RAD / 2) * v.clientWidth / Math.max(1, v.clientHeight)));
@@ -395,7 +400,7 @@ function zoomMarche(k) { const T = prendsMarche(); T.d = clamp(T.d * k, 8, 3000)
   el.addEventListener('pointermove', e => { const a = D.get(e.pointerId); if (!a) return; if (!marche) return fin(e); const l = D.size > 1 ? ec() : 0, dx = e.clientX - a[0], dy = e.clientY - a[1]; D.set(e.pointerId, [e.clientX, e.clientY]); if (D.size > 1) { const n = ec(); if (l > 20 && n > 20) zoomMarche(l / n); return; } if (!dx && !dy) return; const T = prendsMarche(); T.az += dx * .0045; T.el = clamp(T.el + dy * .0045, -.2, 1.5); redessine(); });
   el.addEventListener('pointerup', fin); el.addEventListener('pointercancel', fin); }
 function poseMarche() { const T = marche.tour; if (T) { const q = surVoie(posS); q.y = Math.max(q.y, sol(q.x, q.z)) + 1.5; const n = performance.now(), dt = Math.min(.1, (n - (T.n ?? n)) / 1000); T.n = n; T.c.lerp(q, 1 - Math.exp(-dt * 8)); const c = Math.cos(T.el); cam.position.set(Math.sin(T.az) * c, Math.sin(T.el), -Math.cos(T.az) * c).multiplyScalar(T.d).add(T.c); ctl.target.copy(T.c); cam.lookAt(T.c);
-    if (!ren.domElement.style.cursor && T.el < 1.35) for (let i = 1; i < 24; i++) { const a = cam.position.clone().lerp(T.c, i / 24); if (sol(a.x, a.z) > a.y) { T.el += dt * 1.8; break; } } // une bosse cache le point : la caméra monte
+    if (!ren.domElement.style.cursor && T.el < 1.45) { let m = false; for (const s of [0, 20, 40]) { const b = s ? surVoie(Math.min(LON, posS + s)) : T.c.clone(); if (s) b.y = Math.max(b.y, sol(b.x, b.z)) + 1.5; const o = cam.position.clone().sub(T.c).add(b); for (let i = 1; i < 24 && !m; i++) { const a = o.clone().lerp(b, i / 24); m = sol(a.x, a.z) > a.y; } } if (m) T.el += dt * 2; } // une bosse cache le point, ici ou 40 m plus loin : la caméra monte
     return; }
   const p = surVoie(posS), av = surVoie(Math.min(LON, posS + 45)), ar = surVoie(Math.max(0, posS - 16)); const q = ar.clone(); q.y = Math.max(ar.y, p.y, sol(ar.x, ar.z)) + 6.5;
   if (posS + 45 > LON) av.copy(p).add(p.clone().sub(ar).setY(0)); av.y += 1.5; const k = marche.k; marche.k = Math.min(1, k + .03); cam.position.lerp(q, k < 1 ? .12 : .1); ctl.target.lerp(av, k < 1 ? .12 : .07); cam.lookAt(ctl.target); }
