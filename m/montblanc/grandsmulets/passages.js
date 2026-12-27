@@ -55,11 +55,3 @@ export const PASSAGES = [
     hiver: ["Sommets à 8h15, 9h30, 10h puis 13h45 selon les cordées : la fenêtre de passage de la Jonction et des plateaux se referme tôt", "Fatigue de la descente : neige lourde, 12 h de course selon plusieurs cordées", "La descente de la face nord à ski est une autre voie, hors de ces pages"],
     stop: '' }
 ];
-
-export const MATOS = {
-  'Glacier et arête': ['Corde de 30 m ou plus pour deux, sangles et mousquetons', 'Piolet, crampons bien réglés aux chaussures, quelques broches à glace (4 à 7 dans les sorties)', 'Baudrier, casque', 'Poulie, bloqueur, cordelette (mouflage en crevasse)', 'Couteaux de peaux pour la partie en glace'],
-  'Neige et avalanche': ['DVA avec piles neuves, pelle, sonde', 'Skis de randonnée, peaux, bâtons', 'Skis sur le sac pour la Jonction et le bas', 'Chaussures de ski avec crampons compatibles'],
-  'Froid et soleil': ['Doudoune, moufles et gants fins, rechange', 'Lunettes catégorie 4, crème, cagoule', 'Chaufferettes : -20 °C en avril, 0 °C en mai selon une même cordée'],
-  'Autonomie': ['Réchaud (refuge hors gardiennage : gaz et eau à prévoir)', 'Nourriture et eau pour toute la journée du sommet : 1760 m de montée depuis le refuge', '2 frontales et piles', 'Trousse de secours, couverture de survie'],
-  "S'orienter et prévenir": ['Trace GPS hors ligne', 'Carte IGN et boussole', 'Confirmation de réservation du refuge et du téléphérique', 'Bulletin avalanche et état de la voie lus la veille', 'Quelqu\'un en bas connaît l\'horaire', 'Assurance secours']
-};

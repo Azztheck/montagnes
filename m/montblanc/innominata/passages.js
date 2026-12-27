@@ -57,10 +57,3 @@ export const PASSAGES = [
     hiver: [],
     stop: "" }
 ];
-
-export const MATOS = {
-  'Rocher et glace': ['Corde à simple (ou deux demi-cordes), 3 à 4 friends, coinceurs', 'Quelques broches à glace', '2 piolets par personne en fin de saison', 'Crampons, casque', 'Dégaines, sangles, mousquetons à vis'],
-  'Rappels': ['Corde de 50 m pour les rappels sur spits (20 à 25 m entre les relais)', 'Descendeur et autobloquant'],
-  'Bivouac': ['Sac de couchage léger (couvertures aux bivouacs)', 'Réchaud et gaz pour faire fondre la neige', 'Nourriture pour deux jours'],
-  'S\'orienter et prévenir': ['Trace GPS hors ligne', 'Quelqu\'un en bas connaît l\'horaire', 'Assurance secours, Italie et France']
-};

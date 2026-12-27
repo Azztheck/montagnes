@@ -1,6 +1,6 @@
 import { onglet as horaire } from 'v/horaire';
 import { onglet as meteo } from 'm/meteo';
-import topo from './ui/topo.js?v=58';
+import topo from './ui/topo.js?v=59';
 import { refuges } from 'm/refuges';
 import { corrige } from 'detail';
 import { autres } from 'histo';
@@ -8,7 +8,9 @@ import * as THREE from 'three';
 import { Nav } from './nav.js';
 import { VIDEOS } from 'v/videos';
 import * as P3 from 'v/pistes360';
-import { PASSAGES, MATOS } from 'v/passages';
+import { PASSAGES } from 'v/passages';
+import { MATOS } from 'v/matos';
+import { materiel } from 'matos';
 import { TECH, S as SRCT } from 'v/technique';
 import { ZONES, SRC } from 'v/accidents';
 import { CONF } from 'v/conf';
@@ -417,11 +419,8 @@ function remplit() {
   if (ong === 'planning') horaire(c, { P: PASSAGES, LON, relief: temps, mem, garde });
   else if (ong === 'corde') MISE.corde(c);
   else if (ong === 'meteo') { c.innerHTML = '<button class="act versh">Comparer aux autres années</button><div></div><section id="histo"></section>'; c.firstChild.onclick = () => $('#histo').scrollIntoView({ behavior: 'smooth' }); autres(c.lastChild); meteo(c.children[1], { STAT: STAT_JANVIER, P: PASSAGES, PTS, pas: V.pas, va: allerA }); }
-  else if (ong === 'matos') {
-    const m = mem('matos', {}), tot = Object.values(MATOS).flat().length, nb = () => Object.values(m).filter(Boolean).length;
-    c.innerHTML = `<h1>Matériel</h1><p id="nb"></p>` + Object.entries(MATOS).map(([g, l]) => `<h2>${g}</h2>` + l.map(x => `<label class="ch"><input type="checkbox" data-x="${esc(x)}" ${m[x] ? 'checked' : ''}>${x}</label>`).join('')).join('');
-    const maj = () => $('#nb').textContent = `${nb()} sur ${tot} dans le sac`; maj(); c.querySelectorAll('input').forEach(i => i.onchange = () => { m[i.dataset.x] = i.checked; garde('matos', m); maj(); });
-  } else c.innerHTML = CONF.infos;
+  else if (ong === 'matos') materiel(c, { M: MATOS, saison: window.SAISON, cle: `${window.MASSIF}-${window.VOIE}-${window.SAISON}`, mem, garde });
+  else c.innerHTML = CONF.infos;
 }
 $('#liste').innerHTML = PASSAGES.map(p => `<button><i class="pt d${p.danger}"></i><span>${p.nom}</span><small>${Math.round(p.pos.y)} m</small></button>`).join('') + '<button id="tout"><i class="pt" style="visibility:hidden"></i>Toute la montagne</button>';
 $$('#liste button').forEach((b, i) => b.onclick = () => { ouvre(0, '#liste', false); i < PASSAGES.length ? va(i) : ensemble(); });

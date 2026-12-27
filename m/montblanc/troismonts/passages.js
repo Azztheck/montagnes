@@ -62,10 +62,3 @@ export const PASSAGES = [
     ete: ["La plupart des accidents surviennent à la descente", "Le retour vers l'Aiguille du Midi repasse sous les séracs : passage à faire avant leur réchauffement", "Dernière benne de l'Aiguille du Midi : horaire du jour à vérifier, variable selon la saison"],
     hiver: ["Froid et vent : arrêt bref"],
     stop: '' }];
-
-export const MATOS = {
-  'Corde et glacier': ['Corde à simple de 50 m (Camptocamp)', 'Baudrier, 2 ou 3 sangles, mousquetons à vis', 'Descendeur et autobloquant, de quoi faire un mouflage', 'Piolet (deux si la pente du Maudit est en glace, d\'après Camptocamp), crampons', 'Casque'],
-  'Altitude et froid': ['Doudoune, gants fins et moufles', 'Lunettes de glacier, crème, cagoule', 'Frontale et piles de rechange'],
-  'Sécurité': ['DVA, pelle, sonde (neige fraîche)', 'Téléphone chargé, 112', 'Couverture de survie et trousse de secours', 'Une topo et la trace sur le téléphone', 'Paracétamol pour les maux de tête (Camptocamp)'],
-  'Refuge': ['Réservation du refuge des Cosmiques', 'Pièce d\'identité', 'Argent, la carte ne passe pas partout', 'Bouchons d\'oreilles']
-};

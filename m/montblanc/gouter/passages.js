@@ -54,11 +54,3 @@ export const PASSAGES = [
     hiver: ["Arrêt de quelques minutes au plus : refroidissement rapide", "La descente représente la moitié de la course"],
     stop: "" }
 ];
-
-export const MATOS = {
-  'Glacier et arête': ['Piolet', 'Crampons bien réglés aux chaussures', 'Corde', 'Baudrier, casque', 'Broches à glace', 'Sangles, mousquetons, bloqueurs, poulie (mouflage)'],
-  'Neige et avalanche': ['DVA avec piles neuves', 'Pelle (aussi pour la porte du refuge)', 'Sonde', 'Raquettes ou skis', 'Bâtons'],
-  'Froid': ['Chaussures double coque ou grand froid', 'Moufles + gants fins + une paire de rechange', 'Doudoune chaude', 'Cagoule, masque, lunettes catégorie 4', 'Duvet grand froid', 'Chaufferettes'],
-  'Autonomie': ['Réchaud et gaz hiver', 'Nourriture pour un jour de plus', 'Thermos', '2 frontales et piles', 'Trousse de secours', 'Couverture de survie, sac de bivouac'],
-  'S\'orienter et prévenir': ['Trace GPS hors ligne', 'Carte IGN 3531 ET et boussole', 'Batterie externe gardée au chaud', 'Confirmation de réservation + pièce d\'identité', 'Quelqu\'un en bas connaît l\'horaire', 'Assurance secours, Italie comprise']
-};

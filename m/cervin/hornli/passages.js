@@ -61,11 +61,3 @@ export const PASSAGES = [
     ete: ["Fatigue : la plupart des accidents arrivent à la descente", "Corniches sur l'arête sommitale"],
     hiver: ["Froid et vent : arrêt bref"],
     stop: '' }];
-
-export const MATOS = {
-  'Corde et assurage': ['Corde à simple de 50 m (rappels des Moseley)', '2 dégaines, 2 ou 3 sangles, mousquetons à vis', 'Descendeur et autobloquant', 'Casque'],
-  'Neige et glace': ['Crampons (au plus tard à l\'Épaule)', 'Piolet (surtout au-dessus des cordes fixes)', 'Chaussures rigides à crampons'],
-  'Nuit et froid': ['Frontale puissante et piles de rechange', 'Doudoune, gants fins et gros gants', 'Lunettes de soleil, crème'],
-  'Sécurité': ['Téléphone chargé, numéro 144 (Valais) ou 112', 'Couverture de survie', 'Trousse de secours', 'Topo et trace sur le téléphone'],
-  'Cabane': ['Drap-sac (obligatoire, sinon 43 CHF)', 'Eau (le robinet n\'est pas potable)', 'Confirmation de réservation']
-};

@@ -61,11 +61,3 @@ export const PASSAGES = [
     ete: ["Relais chaînés pour des rappels de 25 m : corde de 50 m", "Cordes qui coincent, pierres sur les cordées du dessous, retour de nuit pour les cordées lentes"],
     hiver: ["Vent et froid extrêmes, très peu de cordées"],
     stop: '' }];
-
-export const MATOS = {
-  'Corde et assurage': ['Corde à simple de 50 m (relais prévus pour des rappels de 25 m)', '4 à 6 dégaines, quelques sangles', '2 ou 3 friends moyens', 'Descendeur, autobloquant, longe', 'Casque'],
-  'Neige et glace': ['Crampons (arête vers le sommet suisse, Linceul si neige)', 'Piolet', 'Chaussures rigides à crampons'],
-  'Nuit et froid': ['Frontale et piles de rechange', 'Deux doudounes en fin de saison', 'Gants pour tirer sur les cordes fixes', 'Lunettes, crème'],
-  'Sécurité': ['Téléphone chargé, numéro 112', 'Couverture de survie', 'Trousse de secours', 'Trace sur le téléphone'],
-  'Cabane Carrel': ['Réservation (portable et noms de tous)', 'Drap-sac obligatoire', 'Casserole et réchaud de secours (gaz sur place, sans ustensiles)', '3 L d\'eau par personne']
-};

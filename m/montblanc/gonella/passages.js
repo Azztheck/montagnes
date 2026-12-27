@@ -67,10 +67,3 @@ export const PASSAGES = [
     hiver: ["Froid et vent : arrêt bref"],
     stop: "" }
 ];
-
-export const MATOS = {
-  'Glacier et arête': ['Piolet', 'Crampons bien réglés aux chaussures', 'Corde', 'Baudrier, casque', 'Broches à glace', 'Sangles, mousquetons, bloqueurs, poulie (mouflage)'],
-  'Altitude et froid': ['Gros gants, moufles de rechange', 'Doudoune', 'Cagoule ou buff, lunettes catégorie 4', 'Frontale et piles de rechange', 'Thermos'],
-  'Refuge et accès': ['Drap-sac, bouchons d\'oreilles', 'Chaussures légères pour le glacier noir du Miage', 'Eau et nourriture pour une très longue journée'],
-  'S\'orienter et prévenir': ['Trace GPS hors ligne', 'Carte IGN 3531 ET ou carte italienne et boussole', 'Batterie externe gardée au chaud', 'Quelqu\'un en bas connaît l\'horaire', 'Assurance secours, Italie et France']
-};

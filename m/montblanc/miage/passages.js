@@ -72,11 +72,3 @@ export const PASSAGES = [
     hiver: [],
     stop: "" }
 ];
-
-export const MATOS = {
-  'Glacier et arête': ['Piolet', 'Crampons bien réglés aux chaussures', 'Corde', 'Baudrier, casque', '2-3 dégaines, quelques anneaux de sangle (arête S de Bionnassay)', 'Quelques friends petits et moyens', 'Broches à glace (si l\'arête E est en glace)'],
-  'Rappel et secours': ['Corde de 2 x 30 m pour une réchappe dans le bastion', 'Sangles, mousquetons, bloqueurs, poulie (mouflage)'],
-  'Altitude et froid': ['Gros gants, moufles de rechange', 'Doudoune', 'Cagoule ou buff, lunettes catégorie 4', 'Frontale et piles de rechange', 'Thermos'],
-  'Refuges': ['Drap-sac', 'Bouchons d\'oreilles', 'Réservations des refuges Conscrits, Durier et peut-être Goûter'],
-  'S\'orienter et prévenir': ['Trace GPS hors ligne', 'Carte IGN 3531 ET et boussole', 'Batterie externe gardée au chaud', 'Quelqu\'un en bas connaît l\'horaire', 'Assurance secours']
-};

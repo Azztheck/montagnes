@@ -54,7 +54,7 @@ export const TECH = {
     tech: ["S'arrêter à l'abri du vent, manger, boire, puis décider à deux, à voix haute", "Chacun a le droit de dire stop sans se justifier", "Passer encordés sous l'abri : il y a une crevasse connue"],
     vecu: [["Crevasse juste sous l'abri", 'fev23'], ["Conseil d'alors : passer 50 m à gauche, sur le mur de glace. À revoir sur place", 'mars23'], ["Demi-tour à 15h pour ne pas rentrer de nuit dans les crevasses", 'fev23'], ["Urgence seulement, ce n'est pas un refuge", 'vallot']],
     sortie: "Vallot en cas d'urgence, sinon le Goûter" },
-  bosses: { main: ['Crampons bien affûtés, piolet', '2 ou 3 broches', 'Corde'],
+  bosses: { main: ['Crampons bien affûtés, piolet', '4 broches pour la cordée', 'Corde'],
     tech: ["Sur l'arête, corde plus courte que sur le glacier", "Si l'un tombe d'un côté, l'autre se jette de l'autre côté : en parler avant, c'est le seul frein sur l'arête", "Glace vive : broches et longueurs, ou demi-tour", "Marcher pieds à plat, écartés, pour ne pas accrocher ses crampons"],
     vecu: [["Arête en glace, cornichée et crevassée", 'mars25'], ["Première bosse à 35°, arête effilée", 'topo']],
     sortie: "Vallot, juste en dessous" },

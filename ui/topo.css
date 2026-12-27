@@ -104,3 +104,6 @@ a{color:var(--a)}dl,dd,ul,ol{margin:0}h1,h2,h3{text-wrap:balance}
 
 #plus .cred{margin:8px 12px 6px;max-width:230px;font-size:12px;line-height:1.4;color:#5b6872}
 #trace{position:absolute;pointer-events:none;z-index:2}
+
+/* matériel : quantité en colonne, usage dessous */
+label.ch.ma{gap:10px;align-items:baseline;border-top:1px solid var(--trait);padding:8px 0}h2+label.ch.ma{border-top:0}label.ch.ma input{align-self:flex-start;margin-top:3px}.ma b{min-width:1.6em;text-align:right;font-weight:750;font-size:16px;flex:none}.ma span{font-weight:600}.ma small{display:block;font-weight:500;font-size:13px;line-height:1.4;color:var(--gris)}.ma:has(:checked) span,.ma:has(:checked) b{color:var(--gris)}.mnote{font-size:13px;color:var(--gris)}.msrc{margin-top:20px;font-size:13px}.msrc ul{padding-left:18px}

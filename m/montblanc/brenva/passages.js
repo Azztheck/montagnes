@@ -57,10 +57,3 @@ export const PASSAGES = [
     hiver: ["Froid : arrêt bref"],
     stop: "" }
 ];
-
-export const MATOS = {
-  'Glace et mixte': ['2 piolets par personne', 'Crampons', 'Broches à glace', 'Corde, baudrier, casque', 'Sangles, pitons, mousquetons', 'Corde pour les rappels (30 m sur becquet rocheux)'],
-  'Altitude et froid': ['Gros gants, moufles de rechange', 'Doudoune', 'Cagoule ou buff, lunettes catégorie 4', 'Frontale et piles de rechange'],
-  'Printemps à ski': ['Skis ou splitboard et peaux si approche à ski', 'DVA, pelle, sonde', 'Couteaux et crampons à ski'],
-  'S\'orienter et prévenir': ['Trace GPS hors ligne', 'Horaires de la benne de l\'Aiguille du Midi', 'Quelqu\'un en bas connaît l\'horaire', 'Assurance secours']
-};
