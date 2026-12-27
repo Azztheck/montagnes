@@ -1,6 +1,6 @@
 import { onglet as horaire } from 'v/horaire';
 import { onglet as meteo } from 'm/meteo';
-import topo from './ui/topo.js?v=51';
+import topo from './ui/topo.js?v=52';
 import { refuges } from 'm/refuges';
 import { corrige } from 'detail';
 import { autres } from 'histo';
@@ -14,7 +14,7 @@ import { ZONES, SRC } from 'v/accidents';
 import { CONF } from 'v/conf';
 corrige(PASSAGES); const P360 = P3.P360; const MB = window.MB, VB = window.VB, MD = window.MD;
 const $ = q => document.querySelector(q), $$ = q => [...document.querySelectorAll(q)];
-const [T, V] = await Promise.all([MD + 'tuiles.json?v=12', VB + 'voie.json?v=12'].map(f => fetch(f).then(r => r.json())));
+const [T, V] = await Promise.all([MD + 'tuiles.json?v=13', VB + 'voie.json?v=12'].map(f => fetch(f).then(r => r.json())));
 if (V.saisons) Object.assign(V, V.saisons[window.SAISON] || Object.values(V.saisons)[0]);
 const N = T.n, S = T.s, NV = N + 1, petit = innerWidth < 900;
 // repère : x = est, z = -nord, y = altitude, origine au centre
@@ -97,8 +97,8 @@ ${CONF.eboulis ? ` // sol de haute montagne : la photo donne la teinte et la cla
   vec3 ce=mix(vec3(L)*vec3(1.03,1.,.95),cl*L/max(dot(cl,vec3(.3,.59,.11)),.03),.3);
   vec3 cE=pow(ce,vec3(2.2))*.95*to*(solC*(.2+.8*max(dot(nE,sol),0.))*mix(.45,1.,om)*.9+amb*.75);cP=mix(cP,cE,eb*(1.-gl));}` : ''}
  float gL=.5; // pentes raides vues de loin : grandes masses et fissures, sinon la roche est une couleur unie
- if(raide>.01&&d>60.){vec3 w=pow(abs(n),vec3(4.));w/=w.x+w.y+w.z;float g1=0.;for(int k=0;k<3;k++){float e=k==0?.031:k==1?.0083:.0027;vec3 q=vP*e+float(k)*.29,qx=dx*e,qy=dy*e;g1+=(k==0?.4:.3)*(textureGrad(tRoche,q.zy,qx.zy,qy.zy).b*w.x+textureGrad(tRoche,q.xz,qx.xz,qy.xz).b*w.y+textureGrad(tRoche,q.xy,qx.xy,qy.xy).b*w.z);}gL=mix(.5,g1,smoothstep(60.,300.,d));}
- vec3 cR=vec3(.21,.185,.165)*(.7+.9*clR)*(.8+.2*(bruit(vP.xy*.07)+bruit(vP.zy*.07)))*mix(1.,.18+1.25*gL,smoothstep(60.,300.,d))*mix(1.,.72+.5*smoothstep(.1,.5,l),smoothstep(60.,300.,d))*lum;
+ if(raide>.01&&d>60.){vec3 w=pow(abs(n),vec3(4.));w/=w.x+w.y+w.z;float g1=0.;for(int k=0;k<3;k++){float e=k==0?.031:k==1?.0083:.0027;vec3 q=vP*e+float(k)*.29,qx=dx*e,qy=dy*e;g1+=(k==0?.4:.3)*(textureGrad(tRoche,q.zy,qx.zy,qy.zy).b*w.x+textureGrad(tRoche,q.xz,qx.xz,qy.xz).b*w.y+textureGrad(tRoche,q.xy,qx.xy,qy.xy).b*w.z);}gL=mix(.5,clamp(.5+(g1-.5)*2.1,0.,1.),smoothstep(60.,300.,d));}
+ vec3 cR=vec3(.21,.185,.165)*(.7+.9*clR)*(.8+.2*(bruit(vP.xy*.07)+bruit(vP.zy*.07)))*mix(1.,.10+.80*gL,smoothstep(60.,300.,d))*mix(vec3(1.),(.62+.6*smoothstep(.1,.5,l))*clamp(mix(vec3(l),ph,.8)/max(l,.05),.8,1.2),smoothstep(60.,300.,d))*(.86+.28*smoothstep(.35,.65,bruit(vec2(vP.y*.045+bruit(vP.xz*.012)*2.5,dot(vP.xz,vec2(.004)))))) *lum;
  vec3 c=mix(mix(cP*${(CONF.photo ?? 1).toFixed(2)},cR,raide),mix(cH,cR,raide*.85),hiver);
  if(vA>.5){ // paroi laser : schiste en strates, grain fin ; la photo ne donne que la neige et la teinte d'ensemble
   vec3 flou=texture2D(map,vU,4.5).rgb;float lf=dot(flou,vec3(.3,.59,.11)),pr=1.-smoothstep(40.,160.,d);
@@ -143,7 +143,7 @@ class Tuile {
     this.enf = `${l + 1}_${2 * i}_${2 * j}` in T.t ? [[0, 0], [1, 0], [0, 1], [1, 1]].map(([a, b]) => [l + 1, 2 * i + a, 2 * j + b]) : null;
   }
   async charge() {
-    const [b, im] = await Promise.all([fetch(`${MD}tuiles/${this.k}.bin?v=12`).then(r => r.arrayBuffer()), fetch(`${MD}tuiles/${this.k}.jpg`).then(r => r.blob()).then(b => createImageBitmap(b, { imageOrientation: 'flipY' }))]);
+    const [b, im] = await Promise.all([fetch(`${MD}tuiles/${this.k}.bin?v=13`).then(r => r.arrayBuffer()), fetch(`${MD}tuiles/${this.k}.jpg`).then(r => r.blob()).then(b => createImageBitmap(b, { imageOrientation: 'flipY' }))]);
     await new Promise(f => tours.push(f)); // 2 tuiles prêtes par image, pour éviter les à-coups
     const h = new Uint16Array(b), W = N + 3, sc = this.sc, r = this.c / N, nb = NV * NV, P = new Float32Array((nb + 4 * NV) * 3), M = new Int16Array((nb + 4 * NV) * 4);
     for (let j = 0, k = 0; j < NV; j++) for (let i = 0; i < NV; i++, k++) {
