@@ -1,5 +1,5 @@
 // Horaire de l'arête du Lion, calé sur les sorties Camptocamp (route 57744, 71 sorties, 40 avec horaires, lues le 26/12/2026), pauses comprises
-import { moteur } from '../../../lib/horaire_moteur.js';
+import { moteur } from 'horaire_moteur';
 const H = {
   REP: ['bas', 'orionde', 'carrel', 'tyndall', 'haut'],
   // montée : Breuil→Oriondé 2h15, Oriondé→Carrel ~4h (Breuil→Carrel médiane 5h15 : 2 + 3.25), Carrel→sommet médiane 4h55 répartie Tyndall 3h / sommet 1h55

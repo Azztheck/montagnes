@@ -1,5 +1,5 @@
 // Horaire de l'arête du Hörnli, calé sur les sorties Camptocamp (route 53870, 134 sorties lues le 26/12/2026), pauses comprises
-import { moteur } from '../../../lib/horaire_moteur.js';
+import { moteur } from 'horaire_moteur';
 const H = {
   REP: ['bas', 'schwarzsee', 'hutte', 'solvay', 'haut'],
   // montée : Zermatt→Schwarzsee à pied, Schwarzsee→cabane, cabane→Solvay (médiane 2h10), Solvay→sommet (médiane ~2h)

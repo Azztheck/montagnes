@@ -1,5 +1,5 @@
 // Horaire de la voie normale italienne, calé sur les sorties Camptocamp (route 54151, 77 sorties lues le 26/12/2026), pauses comprises
-import { moteur } from '../../../lib/horaire_moteur.js';
+import { moteur } from 'horaire_moteur';
 const H = {
   REP: ['bas', 'gonella', 'rimaye', 'dome', 'vallot', 'haut'],
   // montée : parking→refuge (médiane ~5h45), refuge→col des Aiguilles Grises (3h), col→Dôme du Goûter (1h30 à 2h), Dôme→Vallot, Vallot→sommet (médiane refuge→sommet ~7h)

@@ -1,5 +1,5 @@
 // Horaire de la traversée des 3 Monts, calé sur les sorties Camptocamp (route 53788, 411 sorties lues le 26/12/2026), pauses comprises
-import { moteur } from '../../../lib/horaire_moteur.js';
+import { moteur } from 'horaire_moteur';
 const H = {
   REP: ['bas', 'cosmiques', 'epaule', 'maudit', 'haut'],
   // montée : arête (une petite demi-heure, topo Altituderando), Cosmiques → épaule du Tacul (~2 h), épaule → col du Maudit (1h30 à 2 h), col → sommet (2h30)

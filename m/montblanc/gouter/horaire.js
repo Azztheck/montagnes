@@ -1,5 +1,5 @@
 // Horaire calé sur de vraies cordées (Camptocamp), pauses comprises. Entre deux repères, le temps est réparti selon le relief.
-import { moteur } from '../../../lib/horaire_moteur.js';
+import { moteur } from 'horaire_moteur';
 const H = {
   REP: ['bas', 'tr', 'gouter', 'haut'],
   // médianes arrondies des sorties sans train jusqu'au Nid d'Aigle

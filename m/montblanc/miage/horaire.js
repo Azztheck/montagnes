@@ -1,5 +1,5 @@
 // Horaire de la traversée Miage - Bionnassay - Mont Blanc, calé sur les sorties Camptocamp (routes 54092 et 181855, 85 + 197 sorties lues le 26/12/2026), pauses comprises
-import { moteur } from '../../../lib/horaire_moteur.js';
+import { moteur } from 'horaire_moteur';
 const H = {
   REP: ['bas', 'conscrits', 'durier', 'bionnassay', 'dome', 'haut'],
   // montée : Cugnon→Conscrits (3 à 5 h), Conscrits→Durier (médiane ~6h30), Durier→sommet de Bionnassay (médiane 3h, 17 sorties), →Dôme du Goûter (+2h), →Mont Blanc (+2h) ; Durier→Mont Blanc médiane 7h20 (13 sorties)

@@ -1,6 +1,7 @@
 import { onglet as horaire, programme, ecrit } from 'v/horaire';
 import { onglet as meteo } from 'm/meteo';
-import topo from './ui/topo.js?v=62';
+import { poseDate } from 'horaire_moteur';
+import topo from './ui/topo.js?v=63';
 import { refuges } from 'm/refuges';
 import { corrige } from 'detail';
 import { autres } from 'histo';
@@ -264,16 +265,17 @@ function soleil(m) {
 }
 
 // ---------- la voie ----------
-const lift = { value: 0 }, accid = { value: 0 };
+const lift = { value: 0 }, accid = { value: +!!ZONES.length };
+ZONES.forEach(z => z.coul = z.n ? [.74, 0, .38] : [.42, .16, .95]); // morts comptés : framboise ; accidents mortels sans total : violet. Le reste garde l'orange
 V.pts.forEach((p, i) => { const a = V.pts[i - 1], b = V.pts[i + 1]; if (a && b && p[2] - Math.max(a[2], b[2]) > 8) p[2] = (a[2] + b[2]) / 2; }); // pic d'un seul point dans le tracé
 const PTS = V.pts.map(p => new THREE.Vector3(PX(p), p[2], PZ(p))), LON = (PTS.length - 1) * V.pas;
 const RESTE = []; const surVoie = s => { const k = clamp(s / V.pas, 0, PTS.length - 1.001), i = k | 0; return PTS[i].clone().lerp(PTS[i + 1], k - i); };
 { const n = PTS.length, P = new Float32Array(n * 6), A = new Float32Array(n * 6), B = new Float32Array(n * 6), C = new Float32Array(n * 2), Q = new Float32Array(n * 6), ix = [];
-  for (let i = 0; i < n; i++) { const z = ZONES.find(z => i * V.pas >= z.s0 && i * V.pas < z.s1), q = z ? z.coul : [.75, .78, .82]; Q.set(q, 6 * i); Q.set(q, 6 * i + 3); }
+  for (let i = 0; i < n; i++) { const z = ZONES.find(z => i * V.pas >= z.s0 && i * V.pas < z.s1), q = z ? z.coul : [1, .3, .12]; Q.set(q, 6 * i); Q.set(q, 6 * i + 3); }
   for (let i = 0; i < n; i++) for (let s = 0; s < 2; s++) { const k = 2 * i + s; [[P, PTS[i]], [A, PTS[Math.max(0, i - 1)]], [B, PTS[Math.min(n - 1, i + 1)]]].forEach(([t, v]) => { t[3 * k] = v.x; t[3 * k + 1] = v.y + 1; t[3 * k + 2] = v.z; }); C[k] = s * 2 - 1; if (i < n - 1 && !s) ix.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('av', new THREE.BufferAttribute(A, 3)); g.setAttribute('ap', new THREE.BufferAttribute(B, 3)); g.setAttribute('cote', new THREE.BufferAttribute(C, 1)); g.setAttribute('zone', new THREE.BufferAttribute(Q, 3)); g.setIndex(ix);
   const m = (op, test, bias) => { const q = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthTest: test, depthWrite: false, side: THREE.DoubleSide, uniforms: { r: ecran, lift, accid, op: { value: op }, bias: { value: bias } },
-    vertexShader: `attribute vec3 av,ap,zone;varying vec3 vz;uniform float accid;attribute float cote;uniform vec2 r;uniform float bias,lift;varying float c;void main(){c=cote;vz=zone;float ep=3.+accid*(zone.r-zone.g>.2?4.:0.);mat4 m=projectionMatrix*viewMatrix;vec4 p=m*vec4(position+vec3(0,lift,0),1.),a=m*vec4(av+vec3(0,lift,0),1.),b=m*vec4(ap+vec3(0,lift,0),1.);vec2 d=(b.xy/max(b.w,.01)-a.xy/max(a.w,.01))*r;d=length(d)>1e-5?normalize(d):vec2(1,0);p.xy+=vec2(-d.y,d.x)*cote*ep/r*p.w;p.w+=0.;p.z-=bias*p.w;gl_Position=p;}`,
+    vertexShader: `attribute vec3 av,ap,zone;varying vec3 vz;uniform float accid;attribute float cote;uniform vec2 r;uniform float bias,lift;varying float c;void main(){c=cote;vz=zone;float ep=3.+accid*(zone.g<.2?1.6:0.);mat4 m=projectionMatrix*viewMatrix;vec4 p=m*vec4(position+vec3(0,lift,0),1.),a=m*vec4(av+vec3(0,lift,0),1.),b=m*vec4(ap+vec3(0,lift,0),1.);vec2 d=(b.xy/max(b.w,.01)-a.xy/max(a.w,.01))*r;d=length(d)>1e-5?normalize(d):vec2(1,0);p.xy+=vec2(-d.y,d.x)*cote*ep/r*p.w;p.w+=0.;p.z-=bias*p.w;gl_Position=p;}`,
     fragmentShader: `uniform float op,accid;varying float c;varying vec3 vz;void main(){float a=abs(c);gl_FragColor=vec4(mix(vec3(1.,.3,.12),vz,accid),op*(1.-smoothstep(.8,1.,a)));}` })); q.frustumCulled = false; q.renderOrder = 5; scene.add(q); };
   var ecran = { value: new THREE.Vector2(1, 1) }; m(.22, false, 0); m(1, true, .00035); }
 const grimpeur = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), new THREE.MeshBasicMaterial({ color: 0x0a84ff })); scene.add(grimpeur);
@@ -292,7 +294,7 @@ const v = new THREE.Vector3(); let noms = true, marche = null;
 const badges = ZONES.filter(z => z.n).map(z => { const e = document.createElement('div'); e.className = 'et mort'; e.textContent = z.n + ' morts'; e.onclick = () => aller(PASSAGES.findIndex(p => p.id === z.id)); $('#etiq').append(e); return [e, surVoie((z.s0 + z.s1) / 2)]; });
 function majEtiq() {
   const [w, h] = dims(), pris = [], ordre = PASSAGES.map((p, i) => [p.pos.distanceTo(cam.position) - (i === courant ? 1e6 : 0), i]).sort((a, b) => a[0] - b[0]);
-  badges.forEach(([e, p]) => { v.copy(p); v.project(cam); const x = (v.x + 1) / 2 * w + 78, y = (1 - v.y) / 2 * h, ok = accid.value && v.z < 1 && x > 20 && x < w - 20 && y > 60 && y < h - MISE.marge && !pris.some(q => Math.abs(q[0] - x) < 90 && Math.abs(q[1] - y) < 26); if (ok) { pris.push([x, y]); e.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`; } e.style.display = ok ? '' : 'none'; });
+  badges.forEach(([e, p]) => { v.copy(p); v.project(cam); const x = (v.x + 1) / 2 * w + 78, y = (1 - v.y) / 2 * h, ok = accid.value && !MISE.accueil && v.z < 1 && x > 20 && x < w - 20 && y > 60 && y < h - MISE.marge && !pris.some(q => Math.abs(q[0] - x) < 90 && Math.abs(q[1] - y) < 26); if (ok) { pris.push([x, y]); e.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`; } e.style.display = ok ? '' : 'none'; });
   const hautOn = enHaut(), B = S / 2 - 20;
   for (const [, i] of ordre) { const p = PASSAGES[i], e = etiq[i]; v.copy(p.pos); v.y += 12; const d = v.distanceTo(cam.position); let ok = noms && !MISE.accueil && !marche && d > 30 && !(hautOn && Math.abs(i - courant) > 1);
     if (ok) for (let k = 1; k < 24; k++) { const t = k / 24, x = cam.position.x + (v.x - cam.position.x) * t, z = cam.position.z + (v.z - cam.position.z) * t, y = cam.position.y + (v.y - cam.position.y) * t; if (sol(x, z) > y + 6 + d * .004) { ok = false; break; } }
@@ -420,9 +422,9 @@ function fiche() { if (!document.body.classList.contains('det')) return; remplit
 const allerA = i => { if (duo || pov) va(i); else aller(i); };
 function remplit() {
   const c = $('#corps'); c.scrollTop = 0;
-  if (ong === 'planning') horaire(c, { P: PASSAGES, LON, relief: temps, mem, garde, CHOIX });
+  if (ong === 'planning') horaire(c, { P: PASSAGES, LON, relief: temps, mem, garde, CHOIX, meteo: () => onglet('meteo') });
   else if (ong === 'corde') MISE.corde(c);
-  else if (ong === 'meteo') { c.innerHTML = '<button class="act versh">Comparer aux autres années</button><div></div><section id="histo"></section>'; c.firstChild.onclick = () => $('#histo').scrollIntoView({ behavior: 'smooth' }); autres(c.lastChild); meteo(c.children[1], { STAT: STAT_JANVIER, P: PASSAGES, PTS, pas: V.pas, va: allerA }); }
+  else if (ong === 'meteo') { c.innerHTML = '<div></div><section id="histo"></section>'; autres(c.lastChild); const PL = { P: PASSAGES, LON, relief: temps, mem, garde, CHOIX }; meteo(c.children[0], { plan: () => programme(PL), pose: d => poseDate(PL, d), course: () => onglet('planning'), autres: () => $('#histo').scrollIntoView({ behavior: 'smooth' }), STAT: STAT_JANVIER, P: PASSAGES, PTS, pas: V.pas, va: allerA }); }
   else if (ong === 'matos') materiel(c, { jours: programme({ P: PASSAGES, LON, relief: temps, mem }).jours.length, M: MATOS, saison: window.SAISON, cle: `${window.MASSIF}-${window.VOIE}-${window.SAISON}`, mem, garde });
   else c.innerHTML = CONF.infos;
 }
@@ -437,9 +439,10 @@ ren.domElement.addEventListener('pointerdown', () => ouvre(0, '#liste', false));
 // en POV ou en vidéo on reste dedans, sinon on vole vers le passage
 function va(i) { i = clamp(i, 0, PASSAGES.length - 1); main = 0; libre = false; if (pov) { arretAuto(); povPose(PASSAGES[i].s); courant = i; videoSuit(); majInfo(); } else aller(i); }
 const ici = () => duo && clip ? PASSAGES.findIndex(p => p.id === clip.pass) : courant; $('#prec').onclick = () => va(ici() - 1); $('#suiv').onclick = () => va(ici() + 1);
-$('#chiver').onchange = e => { U.hiver.value = +e.target.checked; redessine(); };
+$('#chiver').onchange = e => { U.hiver.value = +e.target.checked; redessine(); dispatchEvent(new Event('mode')); };
 $('#bpente').onchange = e => { U.pentes.value = +e.target.checked; $('#leg').style.display = e.target.checked ? 'flex' : 'none'; redessine(); };
-$('#bacc').onchange = e => { accid.value = +e.target.checked; $('#lega').style.display = e.target.checked ? 'flex' : 'none'; redessine(); };
+$('#bacc').onchange = e => { accid.value = +e.target.checked; $('#lega').classList.toggle('vu', e.target.checked); redessine(); };
+$('#lega').innerHTML = `<b>Accidents mortels</b>${ZONES.some(z => z.n) ? '<span><i style="background:#bd0061"></i>comptés</span>' : ''}${ZONES.some(z => !z.n) ? '<span><i style="background:#6b29f2"></i>total inconnu</span>' : ''}`; $('#lega').classList.toggle('vu', !!ZONES.length);
 $('#bnoms').onchange = e => { noms = e.target.checked; redessine(); };
 $('#hh').oninput = e => soleil(+e.target.value);
 
@@ -589,7 +592,10 @@ const AVEC360 = PASSAGES.map(p => CLIPS.some(c => c.pass === p.id) || !!proche(p
 // choix du sommet, de la voie et de la saison (recharge la page : chaque voie a ses données)
 const CHOIX = (() => { const L = window.LISTE, S = window.SAISONS || L[window.MASSIF].s, NS = { ete: 'Été', hiver: 'Hiver', printemps: 'Printemps' };
   return { liste: Object.entries(L).map(([m, d]) => ({ nom: d.nom, voies: Object.entries(d.v).map(([v, nom]) => ({ m, v, nom, ici: m === window.MASSIF && v === window.VOIE })) })), saisons: S.map(x => ({ s: x, nom: NS[x] || x, ici: x === window.SAISON })),
-    aller(m, v, s = window.SAISON) { const q = new URLSearchParams({ m, v }); if (((L[m].vs && L[m].vs[v]) || L[m].s).includes(s)) q.set('s', s); location.search = q.toString(); } }; })();
+    // deux modes, été et hiver : la neige change tout de suite ; si la voie est documentée pour cette saison (printemps = mode hiver), ses données suivent
+    mode: () => $('#chiver').checked ? 'hiver' : 'ete', donnees: x => x === 'ete' ? S.find(s => s === 'ete') : S.find(s => s === 'hiver') || S.find(s => s === 'printemps'),
+    saison(x) { const c = $('#chiver'); if (c.checked !== (x === 'hiver')) c.click(); const d = this.donnees(x); if (d && d !== window.SAISON && !(x === 'hiver' && window.SAISON !== 'ete')) { if (document.body.classList.contains('det')) sessionStorage.setItem('course', ong); setTimeout(() => this.aller(window.MASSIF, window.VOIE, d), 350); } },
+    aller(m, v, s = window.SAISON) { const q = new URLSearchParams({ m, v }); if (((L[m].vs && L[m].vs[v]) || L[m].s).includes(s)) q.set('s', s); if (new URLSearchParams(location.search).has('demo')) q.set('demo', 1); location.search = q.toString(); } }; })();
 if (!ZONES.length) $('#bacc').parentElement.hidden = true;
 document.title = `${window.LISTE[window.MASSIF].nom}, ${CONF.court.toLowerCase()}`; $('#cred').textContent = CONF.cred || $('#cred').textContent;
 // le point de la voie à l'écran, et s'il est caché par le relief

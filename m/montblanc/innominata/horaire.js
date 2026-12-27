@@ -1,5 +1,5 @@
 // Horaire de l'arête de l'Innominata, calé sur les sorties Camptocamp (route 54513, 61 sorties lues le 26/12/2026), pauses comprises
-import { moteur } from '../../../lib/horaire_moteur.js';
+import { moteur } from 'horaire_moteur';
 const H = {
   REP: ['bas', 'monzino', 'eccles', 'haut'],
   // montée : parking→Monzino (1h30 à 2h30), Monzino→Eccles (3h30 en accès direct, 6h en intégrale ; 4h30 ici), Eccles→sommet (médiane ~8h, 10 sorties)

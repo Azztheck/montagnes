@@ -1,5 +1,5 @@
 // Horaire de l'éperon de la Brenva, calé sur les sorties Camptocamp (route 55742, 15 sorties lues le 26/12/2026), pauses comprises
-import { moteur } from '../../../lib/horaire_moteur.js';
+import { moteur } from 'horaire_moteur';
 const H = {
   REP: ['bas', 'fourche', 'col', 'haut'],
   // montée : Aiguille du Midi→Fourche (3 h : durée relevée dans l'autre sens, sortie de 2008), Fourche→col de la Brenva (Fourche→sommet médiane 8h sur 5 sorties, moins 1 h), col→sommet (1 h)

@@ -1,6 +1,6 @@
 // Horaire de la voie des Grands Mulets, calé sur des sorties Camptocamp (routes 45967 et 46950, 141 sorties avec texte lues le 26/12/2026), pauses comprises
 // Les durées de base sont des ordres de grandeur tirés des heures citées dans les sorties : sommet 7 h à 10 h après un départ de 3h du refuge, retour au Plan de l'Aiguille vers 15h
-import { moteur } from '../../../lib/horaire_moteur.js';
+import { moteur } from 'horaire_moteur';
 const H = {
   REP: ['bas', 'jonction', 'grandsmulets', 'coldome', 'vallot', 'haut'],
   // montée : Plan de l'Aiguille -> Jonction, Jonction -> refuge (3 à 4 h au total d'après l'office de tourisme), refuge -> col du Dôme (arête N ou plateaux), col -> Vallot, Vallot -> sommet (1h15 à 3 h)
