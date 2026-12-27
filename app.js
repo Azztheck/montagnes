@@ -1,7 +1,7 @@
 import { onglet as horaire, programme, ecrit } from 'v/horaire';
 import { onglet as meteo } from 'm/meteo';
 import { poseDate } from 'horaire_moteur';
-import topo from './ui/topo.js?v=69';
+import topo from './ui/topo.js?v=70';
 import { refuges } from 'm/refuges';
 import { corrige } from 'detail';
 import { autres } from 'histo';
@@ -549,7 +549,7 @@ function proche(s, max) { let m = 1e9, o = null; for (const id in P360) for (con
 // le visiteur mène (marche, profil) : la vidéo apparaît, saute ou disparaît selon l'endroit
 function prends(marche) { main = performance.now(); if (marche && duo) { libre = true; if (yt.etat === 1) ytDit('pauseVideo'); } if (!voulu || main - cherche0 < 300) return; cherche0 = main; const o = proche(posS, 50); if (!o) { cache360(); return; }
   if (!duo || o.id !== yt.id) { arretAuto(); montre(o.id, o.t); } else if (Math.abs(o.t - ytTemps()) > 3) { ytSaute(o.t); ytDit('pauseVideo'); etatPlan(o.p.sur); } panneau(); }
-function etatPlan(sur) { const e = $('#vsync'); if (e) e.textContent = sur ? 'Même endroit que la 3D · ' : ''; document.body.classList.toggle('approx', !sur); cone.material.color.set(sur ? 0xb3166b : 0xe06a00); redessine(); } // position approximative : pastille orange sur la vidéo, cône orange sur la 3D
+function etatPlan(sur) { const e = $('#vsync'); if (e) e.textContent = sur ? 'Même endroit que la 3D · ' : ''; document.body.classList.toggle('approx', !sur); cone.material.color.set(sur ? 0xb3166b : 0xe06a00); redessine(); } // position approximative : pastille et cône orange sur la 3D
 const CLIPS = Object.entries(VIDEOS).flatMap(([pass, l]) => l.map(c => ({ pass, id: c[0], d: c[1], f: c[2], titre: c[3], qui: c[4] })));
 function panneau() { const t = ytTemps(), dans = c => c.id === yt.id && t >= c.d - 1 && t < c.f, id = PASSAGES[Math.max(0, courant)].id; if (!clip || !dans(clip)) clip = CLIPS.find(c => dans(c) && c.pass === id) || CLIPS.find(dans); if (!clip || panneau.c === clip) return; panneau.c = clip; const l = CLIPS.filter(c => c.pass === clip.pass);
   $('#vtxt').innerHTML = `<span id="vsync"></span><a title="${clip.titre.replace(/"/g, '&quot;')}. ${clip.qui}" href="https://www.youtube.com/watch?v=${yt.id}&t=${t | 0}s" target="_blank" rel="noopener">YouTube</a>`; etatPlan(P360[yt.id][plan360(yt.id, t)].sur);

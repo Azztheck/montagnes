@@ -40,7 +40,7 @@ export default A => {
   document.querySelectorAll('#onglets [data-o]').forEach(b => b.onclick = () => { A.onglet(b.dataset.o); A.redessine(); }); $('#ferme').onclick = () => A.details(false);
   A.MISE.corde = c => corde.fenetre(c, A.P, A.etat().i, i => { if (tel()) A.details(false); A.va(i); });
   // ---------- barre de marche et de vidéo ----------
-  $('#video').append(el('<div id="approx" role="status">Position approximative</div>'));
+  const apx = el('<div id="approx" role="status">Position approximative</div>'); document.body.append(apx); // en bas à gauche de la 3D : c'est elle qui est approximative, pas la vidéo
   const SON = s => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/>${s ? '<path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>' : '<path d="M16 9.5l5 5M21 9.5l-5 5"/>'}</svg>`;
   const pil = el(`<div id="pilote"><div class="ou"><button data-f="avant" aria-label="Étape précédente">‹</button><button data-f="liste" aria-expanded="false" aria-controls="liste"><b></b><span></span></button><button data-f="apres" aria-label="Étape suivante">›</button></div><div id="film"></div><div id="vits" role="group" aria-label="Vitesse de lecture">${VITS.map(v => `<button data-v="${v}">${String(v).replace('.', ',')}</button>`).join('')}</div><div class="fin"><button data-f="suivre"></button><button data-f="v360">Vidéo 360</button><button data-f="son"></button><button data-f="fiche">Fiche</button><button data-f="sortir" class="fort"></button></div></div>`), pn = pil.querySelector('.ou b'), pi = pil.querySelector('.ou span'), bt = {}; pil.querySelectorAll('[data-f]').forEach(b => bt[b.dataset.f] = b);
   $('#film').append($('#vtxt'), $('#vclips')); pil.querySelector('.fin').prepend($('#pbar'));
@@ -75,8 +75,8 @@ export default A => {
   // place de la 3D ; la vidéo prend exactement la même taille à côté (ou dessous sur téléphone)
   const BAS = () => tel() ? 196 : bas() ? 92 : 130;
   A.MISE.marge = 80; A.MISE.rect = d => { const w = innerWidth, h = innerHeight; on(document.body, 'tel', tel()); on(document.body, 'court', bas()); if (!d) return [0, 0, w, h]; const H = h - BAS();
-    if (tel()) { const v = Math.floor((H - 3) * PART()); vide(0, v + 3, w, H - v - 3); poseSep(true, 0, H, 0, v - 10, w, 23); return [0, 0, w, v]; }
-    const l = Math.floor((w - 3) * PART()); vide(l + 3, 0, w - l - 3, H); poseSep(false, 0, w, l - 5, 0, 13, H); return [0, 0, l, H]; };
+    if (tel()) { const v = Math.floor((H - 3) * PART()); vide(0, v + 3, w, H - v - 3); apx.style.bottom = h - v + 8 + 'px'; poseSep(true, 0, H, 0, v - 10, w, 23); return [0, 0, w, v]; }
+    const l = Math.floor((w - 3) * PART()); vide(l + 3, 0, w - l - 3, H); apx.style.bottom = h - H + 12 + 'px'; poseSep(false, 0, w, l - 5, 0, 13, H); return [0, 0, l, H]; };
   const sp = el('<div id="sepa" role="separator" aria-label="Glisser pour agrandir un côté" title="Glisser pour agrandir un côté, double-clic pour revenir à la taille de départ"><i></i></div>'); let part = +localStorage.getItem('part3d') || 0, sR = null, sF = 0; const PART = () => part || (tel() ? .36 : .27); // la vidéo prend la place, la 3D suit à côté (27/12)
   function clampP(v) { return Math.min(.85, Math.max(.15, v)); }
   const partMet = v => { part = v ? clampP(v) : 0; try { localStorage.setItem('part3d', part); } catch { } if (!sF) sF = requestAnimationFrame(() => { sF = 0; A.taille(); }); };
