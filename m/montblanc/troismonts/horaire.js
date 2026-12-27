@@ -29,4 +29,4 @@ const H = {
   tard: 11, tardTxt: "Sur Camptocamp, une cordée au sommet à 11h est revenue à l'Aiguille du Midi à 17h30.",
   fin: []
 };
-export const { calculs, onglet } = moteur(H);
+export const { calculs, onglet, programme, ecrit } = moteur(H);

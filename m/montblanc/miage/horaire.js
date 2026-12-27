@@ -27,4 +27,4 @@ const H = {
   tard: 11, tardTxt: "Les cordées arrivées au sommet après 11h30 sur Camptocamp ont couru après les trains ou les bennes.",
   fin: []
 };
-export const { calculs, onglet } = moteur(H);
+export const { calculs, onglet, programme, ecrit } = moteur(H);

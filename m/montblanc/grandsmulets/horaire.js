@@ -33,4 +33,4 @@ const H = {
   tard: 12, tardTxt: "Plus on part tard du sommet, plus la Jonction se passe tard : une sortie d'avril 2021 la juge risquée après 14h, ponts pas stables.",
   fin: [['bas', 15.25, "La Jonction aura été passée après 14h : ponts qui ramollissent"]]
 };
-export const { calculs, onglet } = moteur(H);
+export const { calculs, onglet, programme, ecrit } = moteur(H);

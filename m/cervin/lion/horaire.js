@@ -26,4 +26,4 @@ const H = {
   tard: 11, tardTxt: "Les cordées au sommet vers midi sont rentrées à la cabane entre 19 h et minuit.",
   fin: []
 };
-export const { calculs, onglet } = moteur(H);
+export const { calculs, onglet, programme, ecrit } = moteur(H);

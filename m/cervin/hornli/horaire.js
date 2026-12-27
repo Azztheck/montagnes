@@ -9,7 +9,7 @@ const H = {
     { id: 'b2', nom: '2 jours, benne jusqu\'au Schwarzsee', vu: "Le plus courant : benne, nuit à la Hörnlihütte, sommet et retour à la benne le lendemain. Dernière benne du Schwarzsee vers 16h30-17h en été", d: [14, 4.5], j: [['schwarzsee', 'hutte'], ['hutte', 'haut', 'schwarzsee']] },
     { id: 'b3', nom: '3 jours, retour à la cabane', vu: "Deuxième nuit à la cabane après le sommet, sans contrainte de dernière benne", d: [14, 4.5, 8], j: [['schwarzsee', 'hutte'], ['hutte', 'haut', 'hutte'], ['hutte', 'schwarzsee']] },
     { id: 'p2', nom: '2 jours, tout à pied depuis Zermatt', vu: "Sans remontée. Sur Camptocamp, de 2h40 à 4h40 de Zermatt à la cabane", d: [11, 4.5], j: [['bas', 'hutte'], ['hutte', 'haut', 'bas']] },
-    { id: 'h2', nom: 'Hiver, 2 jours avec bivouac à Solvay', vu: "Horaire des cordées de février 2006 et mars 2008 : montée au Solvay le premier jour, sommet et retour le second. Neige sur les vires : rythme à baisser", d: [9, 7], j: [['schwarzsee', 'solvay'], ['solvay', 'haut', 'schwarzsee']] }],
+    { id: 'h2', s: 'hiver', nom: 'Hiver, 2 jours avec bivouac à Solvay', vu: "Horaire des cordées de février 2006 et mars 2008 : montée au Solvay le premier jour, sommet et retour le second. Neige sur les vires : rythme à baisser", d: [9, 7], j: [['schwarzsee', 'solvay'], ['solvay', 'haut', 'schwarzsee']] }],
   intro: "Calé sur les cordées publiées sur Camptocamp, pauses comprises. Le rythme s'applique à toutes les durées.",
   departs: `<ul><li><b>De la cabane</b> : médiane 4h30, la moitié entre 3h55 et 5h (33 sorties datées de 2015 à 2026)</li><li>Réveil vers 3h30, personne dehors avant 3h50 ; les guides de Zermatt partent en premier, les cordées sans guide derrière</li><li>Quelques départs à 2h-3h en juin et juillet, hors règle de la cabane (bivouac, montée de nuit depuis Zermatt)</li></ul><p class="src">Heures lues dans les sorties Camptocamp ; règle de la cabane : <a href="https://www.bergwelten.com/h/hoernlihuette" target="_blank" rel="noopener">Bergwelten</a>.</p>`,
   vraiesIntro: `<p>134 sorties publiées. Cabane → sommet : médiane 4h35 (de 3h15 à 7h30). Sommet → cabane : médiane 4h30, souvent aussi long que la montée. 4 sorties d'hiver seulement (février et mars, 2005 à 2008).</p>`,
@@ -26,4 +26,4 @@ const H = {
   tard: 11, tardTxt: "Les cordées qui ont atteint le sommet après 11h sur Camptocamp ont fini de nuit ou ont dormi à Solvay.",
   fin: [['schwarzsee', 16.5, 'Schwarzsee après la dernière benne : il faut descendre à pied à Zermatt']]
 };
-export const { calculs, onglet } = moteur(H);
+export const { calculs, onglet, programme, ecrit } = moteur(H);

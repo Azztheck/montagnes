@@ -28,4 +28,4 @@ const H = {
   tard: 10, tardTxt: "Les gardiens de Gonella donnent 10h comme heure limite au sommet : après, descendre côté Goûter.",
   fin: [['bas', 20, 'Arrivée de nuit au parking, après le glacier du Miage fatigué']]
 };
-export const { calculs, onglet } = moteur(H);
+export const { calculs, onglet, programme, ecrit } = moteur(H);

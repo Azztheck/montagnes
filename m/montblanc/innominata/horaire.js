@@ -25,4 +25,4 @@ const H = {
   tard: 12, tardTxt: "Les cordées arrivées au sommet vers midi ou plus tard ont dû finir par une longue descente.",
   fin: []
 };
-export const { calculs, onglet } = moteur(H);
+export const { calculs, onglet, programme, ecrit } = moteur(H);

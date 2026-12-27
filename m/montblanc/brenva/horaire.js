@@ -23,4 +23,4 @@ const H = {
   tard: 11, tardTxt: "Les cordées arrivées au sommet après 10h ont dû aller vite : réchauffement de l'éperon et des séracs.",
   fin: []
 };
-export const { calculs, onglet } = moteur(H);
+export const { calculs, onglet, programme, ecrit } = moteur(H);
