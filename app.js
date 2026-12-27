@@ -1,6 +1,6 @@
 import { onglet as horaire } from 'v/horaire';
 import { onglet as meteo } from 'm/meteo';
-import topo from './ui/topo.js?v=57';
+import topo from './ui/topo.js?v=58';
 import { refuges } from 'm/refuges';
 import { corrige } from 'detail';
 import { autres } from 'histo';
@@ -14,7 +14,9 @@ import { ZONES, SRC } from 'v/accidents';
 import { CONF } from 'v/conf';
 corrige(PASSAGES); const P360 = P3.P360; const MB = window.MB, VB = window.VB, MD = window.MD;
 const $ = q => document.querySelector(q), $$ = q => [...document.querySelectorAll(q)];
-const [T, V] = await Promise.all([MD + 'tuiles.json?v=13', VB + 'voie.json?v=12'].map(f => fetch(f).then(r => r.json())));
+// réponse refusée (503, coupure) : on réessaie, jamais une page d'erreur lue comme du relief
+async function sur(u, n = 4) { for (let i = 1; ; i++) { try { const r = await fetch(u, i > 1 ? { cache: 'reload' } : undefined); if (r.ok) return r; throw new Error(r.status + ' ' + u); } catch (e) { if (i >= n) throw e; await new Promise(f => setTimeout(f, 400 * 2 ** i * (.7 + .6 * Math.random()))); } } }
+const [T, V] = await Promise.all([MD + 'tuiles.json?v=13', VB + 'voie.json?v=12'].map(f => sur(f).then(r => r.json())));
 if (V.saisons) Object.assign(V, V.saisons[window.SAISON] || Object.values(V.saisons)[0]);
 const N = T.n, S = T.s, NV = N + 1, petit = innerWidth < 900;
 // repère : x = est, z = -nord, y = altitude, origine au centre
@@ -143,7 +145,7 @@ class Tuile {
     this.enf = `${l + 1}_${2 * i}_${2 * j}` in T.t ? [[0, 0], [1, 0], [0, 1], [1, 1]].map(([a, b]) => [l + 1, 2 * i + a, 2 * j + b]) : null;
   }
   async charge() {
-    const [b, im] = await Promise.all([fetch(`${MD}tuiles/${this.k}.bin?v=13`).then(r => r.arrayBuffer()), fetch(`${MD}tuiles/${this.k}.jpg`).then(r => r.blob()).then(b => createImageBitmap(b, { imageOrientation: 'flipY' }))]);
+    const [b, im] = await Promise.all([sur(`${MD}tuiles/${this.k}.bin?v=13`).then(r => r.arrayBuffer()), sur(`${MD}tuiles/${this.k}.jpg`).then(r => r.blob()).then(b => createImageBitmap(b, { imageOrientation: 'flipY' }))]);
     await new Promise(f => tours.push(f)); // 2 tuiles prêtes par image, pour éviter les à-coups
     const h = new Uint16Array(b), W = N + 3, sc = this.sc, r = this.c / N, nb = NV * NV, P = new Float32Array((nb + 4 * NV) * 3), M = new Int16Array((nb + 4 * NV) * 4);
     for (let j = 0, k = 0; j < NV; j++) for (let i = 0; i < NV; i++, k++) {
@@ -198,14 +200,14 @@ function ombresNettes(haut, autres) { // carte d'ombre centrée devant l'observa
 }
 // ---------- vraies parois depuis le nuage laser (scripts/laser/) : elles remplacent la nappe là où le masque le dit ----------
 let PAROIS = [], paroiD = petit ? 170 : 420;
-if (CONF.paroi) fetch(`${MB}paroi/${CONF.paroi}.json?v=2`).then(r => r.json()).then(async j => {
-  const im = await createImageBitmap(await (await fetch(`${MB}paroi/${CONF.paroi}.png?v=2`)).blob(), { imageOrientation: 'flipY', colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), tx = new THREE.Texture(im);
+if (CONF.paroi) sur(`${MB}paroi/${CONF.paroi}.json?v=2`).then(r => r.json()).then(async j => {
+  const im = await createImageBitmap(await (await sur(`${MB}paroi/${CONF.paroi}.png?v=2`)).blob(), { imageOrientation: 'flipY', colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), tx = new THREE.Texture(im);
   Object.assign(tx, { flipY: false, magFilter: THREE.NearestFilter, minFilter: THREE.NearestFilter, generateMipmaps: false, needsUpdate: true }); U.masque.value = tx; U.masqueR.value.set(...j.m);
   const tl = new THREE.TextureLoader(); [['tParoi', 'paroi'], ['tDalle', 'dalle']].forEach(([u, f]) => tl.load(`${MB}paroi/${f}.webp?v=2`, x => { x.wrapS = x.wrapT = THREE.RepeatWrapping; x.anisotropy = 8; U[u].value = x; redessine(); }));
   PAROIS = j.p.map((p, n) => ({ n, p, etat: 0, box: new THREE.Box3(new THREE.Vector3(p.b[0], p.b[1], p.b[2]), new THREE.Vector3(p.b[3], p.b[4], p.b[5])) })); redessine();
 }).catch(e => console.error('paroi', e));
 async function paroiCharge(o) {
-  o.etat = 1; const u = `${MB}paroi/${CONF.paroi}_${o.n}`, [b, im] = await Promise.all([fetch(u + '.bin?v=2').then(r => r.arrayBuffer()), fetch(u + '.jpg?v=2').then(r => r.blob()).then(b => createImageBitmap(b, { imageOrientation: 'flipY' }))]);
+  o.etat = 1; const u = `${MB}paroi/${CONF.paroi}_${o.n}`, [b, im] = await Promise.all([sur(u + '.bin?v=2').then(r => r.arrayBuffer()), sur(u + '.jpg?v=2').then(r => r.blob()).then(b => createImageBitmap(b, { imageOrientation: 'flipY' }))]);
   const [ax, ay, az, ex, ey, ez, nv, ni] = new Float32Array(b, 0, 8), q = new Uint16Array(b, 32, nv * 3), t = new Uint8Array(b, 32 + nv * 6, ni * 3), P = new Float32Array(nv * 3), W = new Float32Array(nv * 2), A = new Uint8Array(nv).fill(255), I = new Uint32Array(ni), r = o.p;
   for (let i = 0; i < nv; i++) { const x = ax + q[3 * i] * ex, z = az + q[3 * i + 2] * ez; P[3 * i] = x - ax; P[3 * i + 1] = q[3 * i + 1] * ey; P[3 * i + 2] = z - az; W[2 * i] = (x - r.x) / r.c; W[2 * i + 1] = 1 - (z - r.z) / r.c; }
   for (let i = 0; i < ni; i++) I[i] = t[3 * i] | t[3 * i + 1] << 8 | t[3 * i + 2] << 16;
