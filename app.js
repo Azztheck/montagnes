@@ -1,6 +1,6 @@
 import { onglet as horaire } from 'v/horaire';
 import { onglet as meteo } from 'm/meteo';
-import topo from './ui/topo.js?v=47';
+import topo from './ui/topo.js?v=49';
 import { refuges } from 'm/refuges';
 import { corrige } from 'detail';
 import { autres } from 'histo';
@@ -96,7 +96,9 @@ ${CONF.eboulis ? ` // sol de haute montagne : la photo donne la teinte et la cla
    gr/=som;nE=normalize(n+b*1.1*pe);to=mix(1.,.08+2.2*gr*(.55+.8*gr),pe);L=mix(L,L*.65+.13,pe*.8);}
   vec3 ce=mix(vec3(L)*vec3(1.03,1.,.95),cl*L/max(dot(cl,vec3(.3,.59,.11)),.03),.3);
   vec3 cE=pow(ce,vec3(2.2))*.95*to*(solC*(.2+.8*max(dot(nE,sol),0.))*mix(.45,1.,om)*.9+amb*.75);cP=mix(cP,cE,eb*(1.-gl));}` : ''}
- vec3 cR=vec3(.21,.185,.165)*(.7+.9*clR)*(.8+.2*(bruit(vP.xy*.07)+bruit(vP.zy*.07)))*lum;
+ float gL=.5; // pentes raides vues de loin : grandes masses et fissures, sinon la roche est une couleur unie
+ if(raide>.01&&d>60.){vec3 w=pow(abs(n),vec3(4.));w/=w.x+w.y+w.z;float g1=0.;for(int k=0;k<3;k++){float e=k==0?.031:k==1?.0083:.0027;vec3 q=vP*e+float(k)*.29,qx=dx*e,qy=dy*e;g1+=(k==0?.4:.3)*(textureGrad(tRoche,q.zy,qx.zy,qy.zy).b*w.x+textureGrad(tRoche,q.xz,qx.xz,qy.xz).b*w.y+textureGrad(tRoche,q.xy,qx.xy,qy.xy).b*w.z);}gL=mix(.5,g1,smoothstep(60.,300.,d));}
+ vec3 cR=vec3(.21,.185,.165)*(.7+.9*clR)*(.8+.2*(bruit(vP.xy*.07)+bruit(vP.zy*.07)))*mix(1.,.18+1.25*gL,smoothstep(60.,300.,d))*mix(1.,.72+.5*smoothstep(.1,.5,l),smoothstep(60.,300.,d))*lum;
  vec3 c=mix(mix(cP*${(CONF.photo ?? 1).toFixed(2)},cR,raide),mix(cH,cR,raide*.85),hiver);
  if(vA>.5){ // paroi laser : schiste en strates, grain fin ; la photo ne donne que la neige et la teinte d'ensemble
   vec3 flou=texture2D(map,vU,4.5).rgb;float lf=dot(flou,vec3(.3,.59,.11)),pr=1.-smoothstep(40.,160.,d);
@@ -110,8 +112,10 @@ ${CONF.eboulis ? ` // sol de haute montagne : la photo donne la teinte et la cla
   gr/=som;vec3 nr=normalize(n+b*1.7);float nl2=max(dot(nr,sol),0.),creux=fis*.78+.22;
   vec3 ro=mix(vec3(.026,.028,.029),vec3(.158,.166,.164),smoothstep(.2,.85,gr))*mix(.78,1.22,smoothstep(.15,.6,lf));ro=mix(ro,ro*vec3(1.20,.97,.84),smoothstep(.5,.75,bruit(vP.xz*.09+vP.y*.08))*.7);ro=mix(ro,ro*vec3(.90,1.03,.95),smoothstep(.45,.75,bruit(vP.zy*.11))*.7);
   float sn2=smoothstep(.60,.68,mix(l,lf,abrupt*.6)+(gr-.45)*.35-abrupt*.45)*smoothstep(-.04,.0,ph.b-ph.r+.03);
-  vec3 lr=solC*nl2*om+amb*(.55+.45*nr.y)+solC*.05*(1.-n.y)*max(sol.y,0.),ne=vec3(.60,.64,.70)*(solC*max(dot(nS,sol),0.)*om*.85+amb*(.7+.3*n.y))*(.85+.25*hN);
+  vec3 lr=solC*mix(nl2*om,(.25+.75*nl2)*mix(.45,1.,om)*.9,.35+.65*loin)+amb*(.55+.45*nr.y)+solC*.05*(1.-n.y)*max(sol.y,0.),ne=vec3(.60,.64,.70)*(solC*max(dot(nS,sol),0.)*om*.85+amb*(.7+.3*n.y))*(.85+.25*hN);
+  vec3 c0=c*(.62+.76*gr);
   c=mix(mix(ro*creux*lr,ne,sn2),mix(ro*creux*lr,ne,max(sn2,smoothstep(.62,.76,n.y+(gr-.5)*.4))),hiver);
+  c=mix(c,c0,loin*.85); // au loin : la teinte du relief voisin, sans couture
  }
  float a=texture2D(pente,g).r*255./2.8;
  vec3 pc=a<35.?vec3(1.,.72,.05):a<40.?vec3(1.,.27,.02):a<45.?vec3(.85,.04,.035):vec3(.34,.06,.72);
