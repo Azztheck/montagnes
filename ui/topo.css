@@ -135,7 +135,7 @@ label.ch.ma{gap:10px;align-items:baseline;border-top:1px solid var(--trait);padd
 .tel #pins strong{max-width:140px}
 @media (max-height:720px) and (min-width:900px){body:not(.court):not(.tel) .cot{gap:10px;margin:14px 0 12px}body:not(.court):not(.tel) .tot{display:block;padding-top:9px}body:not(.court):not(.tel) .lt{margin-top:7px}}
 #titre h1{font-size:38px}#titre::after{margin-left:10px}.fic #pins .app{visibility:hidden}#pins .hors:not(.sel){opacity:.55}#pins.sc b,#pins.sd em,.det:not(.tel) #pins b,.det:not(.tel) #pins em{display:none}#pins button .ds:empty{display:none}#pins.sd button{padding-right:10px}
-@media(max-width:1399px){.det:not(.tel) #pins{visibility:hidden;pointer-events:none}}.tel #pins .flou{opacity:.18}
+@media(max-width:1399px){.det:not(.tel) #pins{visibility:hidden;pointer-events:none}}.tel #pins .flou{opacity:.3}
 .faits{display:flex;flex-wrap:wrap;gap:9px 18px}.faits dt{white-space:nowrap}.faits .lg{flex-basis:100%}.faits .lg dt{white-space:normal}
 #corps .hl{margin-top:9px}.hl .sais{margin-top:3px}.hl .sais button{flex:1;text-align:center;padding:6px 4px;border-radius:9px;color:var(--encre);font-weight:600;font-size:13px}.hl .sais [disabled]{opacity:.35;cursor:default}.aff{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 12px}.aff button{padding:5px 12px;border-radius:99px;background:var(--clair);font-weight:600;font-size:12.5px;color:var(--gris)}.aff [aria-pressed=true]{background:var(--encre);color:#fff}
 .tel #titre h1{font-size:30px}.court #titre h1{font-size:26px}
