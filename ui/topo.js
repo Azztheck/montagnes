@@ -81,7 +81,7 @@ export default A => {
   let col = [], xl = 0, bords = [], rang = [], pts = [], cale = 0; // col : hauteur de chaque place ; rang[i] : place de l'étape i ; pts : numéros à l'écran
   const pinsVus = () => getComputedStyle(pins).visibility !== 'hidden';
   const RAY = () => tel() ? 19 : 23, decale = () => C.contains('det') && !tel() ? 392 : 0;
-  function range() { const w = innerWidth, h = innerHeight, t = tel(), c = bas(), de = t || c ? 0 : ACC, n = N - de, hb = t ? $('#cots').offsetHeight + $('#titre').offsetHeight + 60 : 0, y1 = t ? h - 52 - 26 : h - (c ? 18 : 40), y0 = t ? Math.min(hb + 20, y1 - (n - 1) * 33) : c ? 66 : w < 1240 ? 150 : 104, pas = Math.min(t ? 48 : 52, (y1 - y0) / (n - 1)); C.toggle('serre', pas < (t ? 42 : 36));
+  function range() { const w = innerWidth, h = innerHeight, t = tel(), c = bas(), de = 0, n = N, hb = t ? $('#cots').offsetHeight + $('#titre').offsetHeight + 60 : 0, y1 = t ? h - 52 - 26 : h - (c ? 18 : 40), y0 = t ? Math.min(hb + 20, y1 - (n - 1) * 33) : c ? 66 : w < 1240 ? 150 : 104, pas = Math.min(t ? 48 : 52, (y1 - y0) / (n - 1)); C.toggle('serre', pas < (t ? 42 : 36));
     const dr = t || c ? 10 : 18 + decale(); xl = w - dr - Math.max(...PB.slice(de).map(b => b.offsetWidth));
     col = Array.from({ length: n }, (_, k) => y1 - (y1 - y0 - pas * (n - 1)) / 2 - k * pas); rang = A.P.map((_, i) => i < de ? null : i - de);
     PB.forEach((b, i) => { on(b, 'app', i < de); if (i < de) Object.assign(b.style, { left: '34px', right: 'auto', top: h - 40 - (de - 1 - i) * 40 + 'px' }); else Object.assign(b.style, { left: t || c ? 'auto' : xl + 'px', right: t || c ? '10px' : 'auto' }); }); bords = PB.map(b => b.offsetLeft); place();

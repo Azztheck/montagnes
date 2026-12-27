@@ -1,6 +1,6 @@
 import { onglet as horaire, programme, ecrit } from 'v/horaire';
 import { onglet as meteo } from 'm/meteo';
-import topo from './ui/topo.js?v=60';
+import topo from './ui/topo.js?v=61';
 import { refuges } from 'm/refuges';
 import { corrige } from 'detail';
 import { autres } from 'histo';
