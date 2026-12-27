@@ -1,7 +1,7 @@
 import { onglet as horaire, programme, ecrit } from 'v/horaire';
 import { onglet as meteo } from 'm/meteo';
 import { poseDate } from 'horaire_moteur';
-import topo from './ui/topo.js?v=67';
+import topo from './ui/topo.js?v=68';
 import { refuges } from 'm/refuges';
 import { corrige } from 'detail';
 import { autres } from 'histo';
@@ -357,7 +357,9 @@ let pov = null; const VIT = [1.5, 4, 10, 25, 60];
 function povVitesse(i) { pov.v = clamp(i, 0, VIT.length - 1); $('#pvit').textContent = `${String(VIT[pov.v] * 3.6 | 0)} km/h`; }
 function povPose(s) { const p = surVoie(s), a = surVoie(Math.min(LON, s + 25)), b = s > LON - 25 ? surVoie(s - 25) : null; pov.x = p.x; pov.z = p.z; pov.y = null; pov.lacet = b ? Math.atan2(p.x - b.x, -(p.z - b.z)) : Math.atan2(a.x - p.x, -(a.z - p.z)); pov.tang = clamp(Math.atan2(a.y - p.y, 25) * .6, -.4, .5); posS = s; courant = 0; PASSAGES.forEach((q, k) => { if (q.s <= s + 60) courant = k; }); videoSuit(); $('#pnom').textContent = PASSAGES[courant].nom; }
 function povOn() { arretMarche(); touches.clear(); ctl.reste = 0; ctl.vit.set(0, 0, 0); ctl.doigts.clear(); vol = null; pov = { av: { p: cam.position.clone(), c: ctl.target.clone() }, auto: false, regard: 0 }; povVitesse(1); povPose(clamp(posS, 0, LON)); ctl.enabled = false; document.body.classList.add('pov'); $('#bpov').setAttribute('aria-pressed', true); cam.fov = 66; lift.value = -.75; $('#paide').hidden = false; clearTimeout(povOn.t); povOn.t = setTimeout(() => $('#paide').hidden = true, 6000); taille(); majInfo(); }
-function povOff() { if (!pov) return; duoOff(); const p = surVoie(posS), d = new THREE.Vector3(-Math.sin(pov.lacet), .55, Math.cos(pov.lacet)).multiplyScalar(260); pov = null; touches.clear(); ctl.enabled = true; ctl.target.copy(p); cam.position.copy(p).add(d); document.body.classList.remove('pov'); $('#bpov').setAttribute('aria-pressed', false); $('#lire').textContent = '▶'; cam.fov = 48; lift.value = 0; taille(); majInfo(); }
+// fermer la vidéo : vue 3D normale au-dessus de l'endroit où on était (même angle si on avait déjà la vue de dessus)
+function povOff() { if (!pov) return; const video = duo, garde = enHaut() && haut.c, ici = new THREE.Vector3(pov.x, pov.y, pov.z); duoOff(); let p = surVoie(posS), d = new THREE.Vector3(-Math.sin(pov.lacet), .55, Math.cos(pov.lacet)).multiplyScalar(260);
+  if (garde) { d = cam.position.clone().sub(ctl.target); p = ctl.target.clone(); } else if (video) { const H = {}; visee(H, ici); const c = Math.cos(H.ve); p = ici; d.set(Math.sin(H.va) * c, Math.sin(H.ve), -Math.cos(H.va) * c).multiplyScalar(DHAUT); } pov = null; touches.clear(); ctl.enabled = true; ctl.reste = 0; ctl.vit.set(0, 0, 0); ctl.target.copy(p); cam.position.copy(p).add(d); cam.lookAt(p); document.body.classList.remove('pov'); $('#bpov').setAttribute('aria-pressed', false); $('#lire').textContent = '▶'; cam.fov = 48; lift.value = 0; taille(); majInfo(); }
 function povPas(dt) {
   const on = (...k) => k.some(x => touches.has(x) && (!enHaut() || x === 'av' || x === 'ar')), av = on('KeyW', 'ArrowUp', 'av') - on('KeyS', 'ArrowDown', 'ar'), co = on('KeyD', 'ArrowRight') - on('KeyA', 'ArrowLeft'), vit = VIT[pov.v] * (on('ShiftLeft', 'ShiftRight') ? 3 : 1);
   const g = pov.pousse; pov.pousse = null; // clic droit glissé, en pixels
@@ -547,10 +549,10 @@ function proche(s, max) { let m = 1e9, o = null; for (const id in P360) for (con
 // le visiteur mène (marche, profil) : la vidéo apparaît, saute ou disparaît selon l'endroit
 function prends(marche) { main = performance.now(); if (marche && duo) { libre = true; if (yt.etat === 1) ytDit('pauseVideo'); } if (!voulu || main - cherche0 < 300) return; cherche0 = main; const o = proche(posS, 50); if (!o) { cache360(); return; }
   if (!duo || o.id !== yt.id) { arretAuto(); montre(o.id, o.t); } else if (Math.abs(o.t - ytTemps()) > 3) { ytSaute(o.t); ytDit('pauseVideo'); etatPlan(o.p.sur); } panneau(); }
-function etatPlan(sur) { const e = $('#vsync'); if (e) e.textContent = sur ? 'Même endroit que la 3D' : 'Endroit estimé'; }
+function etatPlan(sur) { const e = $('#vsync'); if (e) e.textContent = sur ? 'Même endroit que la 3D · ' : ''; document.body.classList.toggle('approx', !sur); cone.material.color.set(sur ? 0xb3166b : 0xe06a00); redessine(); } // position approximative : pastille orange sur la vidéo, cône orange sur la 3D
 const CLIPS = Object.entries(VIDEOS).flatMap(([pass, l]) => l.map(c => ({ pass, id: c[0], d: c[1], f: c[2], titre: c[3], qui: c[4] })));
 function panneau() { const t = ytTemps(), dans = c => c.id === yt.id && t >= c.d - 1 && t < c.f, id = PASSAGES[Math.max(0, courant)].id; if (!clip || !dans(clip)) clip = CLIPS.find(c => dans(c) && c.pass === id) || CLIPS.find(dans); if (!clip || panneau.c === clip) return; panneau.c = clip; const l = CLIPS.filter(c => c.pass === clip.pass);
-  $('#vtxt').innerHTML = `<span id="vsync"></span> · <a title="${clip.titre.replace(/"/g, '&quot;')}. ${clip.qui}" href="https://www.youtube.com/watch?v=${yt.id}&t=${t | 0}s" target="_blank" rel="noopener">YouTube</a>`; etatPlan(P360[yt.id][plan360(yt.id, t)].sur);
+  $('#vtxt').innerHTML = `<span id="vsync"></span><a title="${clip.titre.replace(/"/g, '&quot;')}. ${clip.qui}" href="https://www.youtube.com/watch?v=${yt.id}&t=${t | 0}s" target="_blank" rel="noopener">YouTube</a>`; etatPlan(P360[yt.id][plan360(yt.id, t)].sur);
   $('#vclips').innerHTML = l.length > 1 ? l.map((c, i) => `<button data-i="${i}" aria-pressed="${c === clip}" title="${c.titre.replace(/"/g, '&quot;')}">${i + 1}</button>`).join('') : ''; $$('#vclips button').forEach(b => b.onclick = () => joue(l[+b.dataset.i])); }
 // curseur sous les deux images : toute la vidéo, avec un repère au début de chaque passage
 const nomPass = id => PASSAGES.find(p => p.id === id)?.nom || '';
@@ -567,7 +569,7 @@ function duoOn(id) { arretMarche(); if (!duo) haut = {}; voulu = true; main = pe
   const pres = Math.abs(posS - Math.min(LON, PASSAGES[Math.max(0, courant)].s)) < 80 && CLIPS.find(c => c.pass === PASSAGES[Math.max(0, courant)].id), o = proche(posS, 50); if (!pres && o) { main = 0; montre(o.id, o.t); panneau(); return; }
   const l = proche(posS, 1e5); joue(pres || CLIPS.find(c => c.id === l.id && l.t >= c.d && l.t < c.f)); }
 function duoOff() { cache360(); voulu = false; }
-$('#bvid').onclick = () => duo ? duoOff() : duoOn(courant < 0 ? (PASSAGES.find(p => p.id === 'couloir') || PASSAGES.find(p => CLIPS.some(c => c.pass === p.id)))?.id : 0);
+$('#bvid').onclick = () => duo ? povOff() : duoOn(courant < 0 ? (PASSAGES.find(p => p.id === 'couloir') || PASSAGES.find(p => CLIPS.some(c => c.pass === p.id)))?.id : 0);
 let tAv = performance.now();
 function boucle(t) {
   requestAnimationFrame(boucle); for (let k = tours.length > 60 ? 4 : 2; k-- && tours.length;) tours.shift()(); const dt = Math.min(.1, (t - tAv) / 1000); tAv = t;

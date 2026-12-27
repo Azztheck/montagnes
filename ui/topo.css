@@ -175,3 +175,8 @@ label.ch.ma{gap:10px;align-items:baseline;border-top:1px solid var(--trait);padd
 .court #carte.libre.mini .al,.court #carte.libre.mini .hprev,.court #carte.libre.mini .faits>:nth-child(n+4){display:none}
 /* v67 : « Horaires » au-dessus de Montée / Descente (dedans, à gauche, sur téléphone) */
 #outils .sens{position:relative}.tel #outils .sens{position:fixed}#outils .sens small{position:absolute;left:0;right:0;top:-15px;text-align:center;font-size:11px;line-height:13px;font-weight:650;color:var(--encre);text-shadow:0 0 4px #fff,0 0 4px #fff,0 0 8px #fff;pointer-events:none}.court #outils .sens small{top:-10px;font-size:10px;line-height:10px}.tel #outils .sens small{position:static;align-self:center;padding:0 4px 0 9px;text-shadow:none}
+/* v68 : position approximative en orange, son en icône */
+#approx{display:none;position:absolute;left:12px;top:12px;z-index:2;background:#b94d00;color:#fff;font-size:13.5px;font-weight:700;border-radius:99px;padding:7px 14px;pointer-events:none}.duo.approx #approx{display:block}.court #approx{left:10px;top:8px;font-size:12.5px;padding:6px 12px}
+#pilote [data-f=son]{width:40px;padding:0;display:grid;place-items:center;flex:none}#pilote [data-f=son][hidden]{display:none}
+.tel.duo #film{flex:0 0 auto;order:3}.tel.duo #vits{order:2}.tel.duo .fin{order:4;flex:1 1 0;min-width:0;justify-content:space-between}
+.court #outils .agir button{padding:8px 10px}
