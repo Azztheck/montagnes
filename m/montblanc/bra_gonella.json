@@ -1,18 +1,17 @@
 {
- "redige": "2026-12-27",
- "jour": "2026-12-28",
- "titre": "Localement vent de nord-ouest fort.",
+ "redige": "2026-12-28",
+ "jour": "2026-12-29",
+ "titre": "Aux transitions entre les endroits peu enneigés et les endroits très enneigés, notamment à l'entrée des combes et des couloirs la probabilité de déclenchement est plus importante.",
  "haut": 2,
  "bas": 1,
  "alt": 2400,
  "phrase": "Degré 2, limité.",
  "types": [
-  "neige ventée",
-  "neige mouillée"
+  "neige ventée"
  ],
  "plaques": 2400,
  "suite": {
-  "jour": "2026-12-29",
+  "jour": "2026-12-30",
   "indice": 2
  },
  "source": "AINEVA Valle d'Aosta"
