@@ -1,18 +1,16 @@
 {
- "redige": "2026-12-28",
- "jour": "2026-12-29",
+ "redige": "2026-12-29",
+ "jour": "2026-12-30",
  "titre": "Sur la surface de neige dure il existe en de nombreux endroits un risque de chute. À toutes les altitudes on ne trouve plus que peu de neige.",
  "haut": 1,
  "bas": 1,
  "alt": null,
  "phrase": "Degré 1, faible.",
- "types": [
-  "neige ventée"
- ],
- "plaques": 2600,
+ "types": [],
+ "plaques": null,
  "suite": {
-  "jour": "2026-12-30",
-  "indice": 1
+  "jour": "2026-12-31",
+  "indice": 2
  },
  "source": "AINEVA Valle d'Aosta"
 }

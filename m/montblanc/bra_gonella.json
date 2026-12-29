@@ -1,17 +1,17 @@
 {
- "redige": "2026-12-28",
- "jour": "2026-12-29",
- "titre": "Aux transitions entre les endroits peu enneigés et les endroits très enneigés, notamment à l'entrée des combes et des couloirs la probabilité de déclenchement est plus importante.",
- "haut": 2,
+ "redige": "2026-12-29",
+ "jour": "2026-12-30",
+ "titre": "Sur la surface de neige dure il existe en terrain raide un risque de chute.",
+ "haut": 1,
  "bas": 1,
- "alt": 2400,
- "phrase": "Degré 2, limité.",
+ "alt": null,
+ "phrase": "Degré 1, faible.",
  "types": [
   "neige ventée"
  ],
  "plaques": 2400,
  "suite": {
-  "jour": "2026-12-30",
+  "jour": "2026-12-31",
   "indice": 2
  },
  "source": "AINEVA Valle d'Aosta"
