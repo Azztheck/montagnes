@@ -1,18 +1,19 @@
 {
- "redige": "2026-12-29",
- "jour": "2026-12-30",
- "titre": "Sur la surface de neige dure il existe en terrain raide un risque de chute.",
- "haut": 1,
+ "redige": "2026-12-30",
+ "jour": "2026-12-31",
+ "titre": "Le long de la frontière avec la France et les régions adjacentes au degré 3 \"marqué\": En soirée au-dessus de la limite de la forêt le degré de danger 3, \"marqué\" sera atteint.",
+ "haut": 2,
  "bas": 1,
  "alt": null,
- "phrase": "Degré 1, faible.",
+ "phrase": "Degré 2, limité.",
  "types": [
-  "neige ventée"
+  "neige ventée",
+  "neige fraîche"
  ],
- "plaques": 2400,
+ "plaques": 0,
  "suite": {
-  "jour": "2026-12-31",
-  "indice": 2
+  "jour": "2027-01-01",
+  "indice": 3
  },
  "source": "AINEVA Valle d'Aosta"
 }

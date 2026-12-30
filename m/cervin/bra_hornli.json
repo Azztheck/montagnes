@@ -1,15 +1,16 @@
 {
  "redige": "2026-12-30",
- "jour": "2026-12-30",
- "titre": "Degré de danger \"limité\" (2=) aux expositions ouest à sud-est en passant par le nord-est au-dessus de 2400m.",
+ "jour": "2026-12-31",
+ "titre": "Degré de danger \"limité\" (2+) aux expositions ouest à sud-est en passant par le nord-est au-dessus de 2400m.",
  "haut": 2,
  "bas": 2,
  "alt": null,
  "phrase": "Degré 2, limité.",
  "types": [
-  "sous-couches fragiles persistantes"
+  "sous-couches fragiles persistantes",
+  "neige ventée"
  ],
- "plaques": null,
+ "plaques": 2400,
  "suite": null,
  "source": "SLF"
 }
