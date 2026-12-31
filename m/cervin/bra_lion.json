@@ -1,19 +1,19 @@
 {
  "redige": "2026-12-31",
- "jour": "2026-12-31",
- "titre": "Avec la neige fraîche et le vent fort le nombre et l'étendue des endroits dangereux augmentent en cours de journée.",
- "haut": 2,
- "bas": 1,
- "alt": 2400,
- "phrase": "Degré 2, limité.",
+ "jour": "2027-01-01",
+ "titre": "Le long des frontières avec la Suisse et le long des frontières piémontaises du Grand Paradis : L'après-midi au-dessus de la limite de la forêt le degré de danger 3, \"marqué\" sera atteint.",
+ "haut": 3,
+ "bas": 2,
+ "alt": null,
+ "phrase": "Degré 3, marqué.",
  "types": [
   "neige ventée",
   "neige fraîche"
  ],
- "plaques": 2400,
+ "plaques": 0,
  "suite": {
-  "jour": "2027-01-01",
-  "indice": 3
+  "jour": "2027-01-02",
+  "indice": 4
  },
  "source": "AINEVA Valle d'Aosta"
 }

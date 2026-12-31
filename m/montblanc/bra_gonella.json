@@ -1,19 +1,19 @@
 {
  "redige": "2026-12-31",
- "jour": "2026-12-31",
- "titre": "Le long de la frontière avec la France et les régions adjacentes au degré 3 \"marqué\": En soirée au-dessus de la limite de la forêt le degré de danger 3, \"marqué\" sera atteint.",
- "haut": 2,
- "bas": 1,
+ "jour": "2027-01-01",
+ "titre": "Le long de la frontière avec la France et le long de la frontière suisse: L'après-midi au-dessus de la limite de la forêt le degré de danger 4, \"fort\" sera atteint.",
+ "haut": 4,
+ "bas": 3,
  "alt": null,
- "phrase": "Degré 2, limité.",
+ "phrase": "Degré 4, fort.",
  "types": [
   "neige ventée",
   "neige fraîche"
  ],
  "plaques": 0,
  "suite": {
-  "jour": "2027-01-01",
-  "indice": 3
+  "jour": "2027-01-02",
+  "indice": 5
  },
  "source": "AINEVA Valle d'Aosta"
 }
