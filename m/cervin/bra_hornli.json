@@ -1,16 +1,16 @@
 {
  "redige": "2027-01-01",
- "jour": "2027-01-01",
- "titre": "Degré de danger \"marqué\" (3=) aux expositions ouest à sud-est en passant par le nord-est au-dessus de 2000m.",
+ "jour": "2027-01-02",
+ "titre": "Degré de danger \"marqué\" (3+) à toutes les expositions au-dessus de 2200m.",
  "haut": 3,
  "bas": 3,
  "alt": null,
  "phrase": "Degré 3, marqué.",
  "types": [
   "sous-couches fragiles persistantes",
-  "neige ventée"
+  "neige fraîche"
  ],
- "plaques": 2000,
+ "plaques": null,
  "suite": null,
  "source": "SLF"
 }
